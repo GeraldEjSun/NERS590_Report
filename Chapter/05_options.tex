@@ -1,0 +1,22 @@
+%======================================================================
+\section{Pricing options and matching the implied-volatility smile}\label{sec:options}
+
+\textbf{Pricing one option by Monte Carlo.} For an option on day $t$ I simulate the model under the risk-neutral measure from today's state $(R_1,R_2)$ to the expiry. For pricing, $\sigma_t$ has the same form but is fitted to five-minute realized volatility with two exponential kernels, so that each simulated day updates $R$ in one step; the risk premium contained in the VIX is left to the parameter $\Delta\sigma$ below. Each path is driven by the instantaneous volatility
+\begin{equation}
+\sigma_{\rm option}(t)=\frac{\sigma_t+\Delta\sigma}{\sqrt{\varphi_t}} .
+\end{equation}
+The procedure has four steps:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{Simulate 50{,}000 paths} (25{,}000 antithetic pairs). Each trading day has six sub-steps that carry the measured intraday variance profile, $\varphi_t$ changes at every sub-step, and at each simulated close the day's return updates $R_1$ and $R_2$, so a simulated drop raises the next day's $\sigma_t$.
+\item \emph{Distribution at expiry} of the normalized forward $X_T=F_T/F_0$, whose mean is exactly 1. The feedback gives it a long left tail.
+\item \emph{Average and discount}: a put with strike $K$ is worth $P=D\,F_0\,\mathbb{E}[\max(k-X_T,0)]$ with $k=K/F_0$ and discount factor $D$; using $\mathbb{E}[X_T]=1$ as a control variate removes most of the sampling noise.
+\item \emph{Invert Black-76} to turn the price into an implied volatility, which is compared with the market's.
+\end{enumerate}
+On October 5, 2022 (test set~2, VIX 28.6), the put with $K=3425$ expiring in 16 days ends in the money on 5.1\,\% of the paths and is worth 9.27, an implied volatility of 34.1\,\% against 33.4\,\% in the market. The Monte Carlo error is about 0.07 volatility points.
+
+\textbf{Two parameters tuned each day.} The shape of the smile comes from the past returns; only two parameters are tuned to the day's option prices, about 1300 quotes. The level shift $\Delta\sigma$ moves the whole smile up or down, and the tail spread $\nu$ scales the variance of the temperature, $\mathrm{Var}[\ln(1/\varphi_t)]=(0.73+0.15)\,\nu$, which lifts both wings. They minimize the root-mean-square implied-volatility error (IVRMSE) with fixed-seed Monte Carlo paths, so the error surface is smooth. On October 5, 2022 this gives $\Delta\sigma=0.0016$ and $\nu=1.48$, and an error of 0.36 points over all 1284 options of the day, against 0.71 for Heston~\citep{heston1993}, whose five parameters are fitted to the same quotes, and 5.37 for BS with one flat volatility (Fig.~\ref{fig:sfig3_smile_final_test}).
+
+\fig[0.6]{sfig3_smile_final_test}{Implied volatility on October 5, 2022 at 16 days to expiry: market (dots), PDV-$q$ with two parameters tuned that day (blue), Heston with five (green), and BS with one flat volatility (orange).}
+
+\textbf{Result on the final test.} Over the 40 calibration days of test set~2 (first Wednesday of each month, 51{,}373 option quotes), PDV-$q$ with two parameters has a mean error of 1.31 volatility points and Heston with five 1.30 ($p=0.93$): a tie. PDV-$q$ follows the steep short-dated skew that Heston cannot bend into. Even with no option data at all, using only past returns, PDV-$q$ prices the options of the 169 Wednesdays of test set~2 to 2.2 points, against 9.0 for BS, and its skew flattens with maturity at about the market's rate (power-law exponent $-0.24$ against $-0.21$ in the market and $-0.37$ for Heston). With the optional jump term, added after the main tests (five parameters per day, like Heston), the error falls to 1.02, below Heston's 1.30 ($p=0.02$).
+

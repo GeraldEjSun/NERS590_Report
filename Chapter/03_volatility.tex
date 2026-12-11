@@ -1,0 +1,13 @@
+%======================================================================
+\section{Predicting the VIX from past returns}\label{sec:vix}
+
+Fitting $\sigma_t$ to the VIX by least squares on 2000--2018 fixes seven numbers: $\sigma_0=0.054$, $\gamma_1=-0.092$, $\gamma_2=0.845$, and the kernel shapes $\alpha_1=1.10$, $\delta_1=5.4$ days, $\alpha_2=1.58$, $\delta_2=12.8$ days. With these frozen, $\sigma_t$ computed from past S\&P~500 returns alone follows the VIX on the final test (Fig.~\ref{fig:sfig1_vix_final_test}) and explains 83\,\% of its variance ($R^2=0.827$; 86\,\% on test set~1).
+
+As a benchmark I used GARCH(1,1)~\citep{bollerslev1986}, the standard model in which today's variance is built from yesterday's return and yesterday's variance,
+\begin{equation}
+\sigma_t^2=\omega+\alpha\,r_{t-1}^2+\beta\,\sigma_{t-1}^2 .
+\end{equation}
+Estimated on the same training years and mapped to the VIX level by a linear fit, it explains 62\,\% on the same days, significantly less than PDV (Diebold--Mariano~\citep{diebold1995} $p=0.048$). The difference comes from the long memory: about half of the weight of $R_2$ lies on returns older than a month, which a one-lag recursion cannot hold. The misses of PDV are spikes in which the VIX rose before prices fell, such as August~2024 and the first days of the April~2025 tariff shock.
+
+\fig[0.72]{sfig1_vix_final_test}{The VIX (black) and $\sigma_t$ computed from past S\&P~500 returns only (blue) on the final test set, with all seven parameters fitted on 2000--2018.}
+
