@@ -1,0 +1,34 @@
+%======================================================================
+\section{The final test and my overall assessment}\label{sec:final}
+
+Table~\ref{tab:test2} collects the results on test set~2. Nothing was changed for it: the time-series parameters are those of 2000--2018, the option models are recalibrated each month with the frozen procedure, and the trading signals are re-estimated with data available at the time.
+
+\begin{table}[htbp]\centering\small
+\caption{Results on test set~2 (May 16, 2022 to August 29, 2025), opened once with all settings frozen. Volatility errors are in volatility points.}\label{tab:test2}
+\begin{tabularx}{\textwidth}{@{}L{3.3cm}Y L{2.6cm}L{2.5cm}@{}}
+\toprule
+Experiment & Test set 2 & Earlier periods & Verdict \\
+\midrule
+VIX explained by past returns & $R^2=0.827$; better than GARCH (0.62, $p=0.048$) and GJR (0.75, $p=0.033$) & 0.860 on test set~1 & holds \\
+Shape of the standardized return & $q=1.249$ (training 1.246); Berkowitz, tail exponents and Ljung--Box pass; Anderson--Darling rejects ($p=0.008$) & same pattern, negative skew & holds, but not exactly $q$-Gaussian \\
+Extreme days & 6 against 4.1 expected ($p=0.39$) & not rejected & no jumps needed in the time series \\
+Time-varying $q$ & no rise after the June 2022 selloff; adding $q(t)$ worsens the forecast (QLIKE 0.307 against 0.283) & same & description only \\
+Options without option data & PDV-$q$ 2.25, PDV 2.59, Borland 6.49, BS 8.97 & 2.18 and 3.91 & PDV-$q$ best \\
+Options, 2 parameters per day & PDV-$q$ 1.31, Heston (5 parameters) 1.30, $p=0.93$; next day 1.55 against 1.38, $p=0.13$ & Heston clearly better & tie with Heston \\
+Options with jumps (5 parameters) & 1.02 against Heston 1.30 ($p=0.02$); next day 1.25 against 1.38 ($p=0.28$) & behind Heston & beats Heston on the calibration day \\
+Skew term structure & exponent: market $-0.21$, PDV-$q$ $-0.24$ (no option data), Heston $-0.37$ & same & PDV-$q$ right \\
+Delta hedging & PDV-$q$ 1.23 times BS (n.s.), worse than Hull--White ($p=0.03$); scaled correction 0.85 times; Hull--White 0.77 times & 1.15--1.80 times BS & model delta does not help \\
+Volatility trading & signals not predictive ($p\ge0.31$); sized short Sharpe 0.63 against 0.58, drawdown 35 against 55 (n.s.) & same & no tradable edge \\
+Topological warning & raw overlay never triggers; scale-free overlay lowers the Sharpe ratio by 22\,\% & no drawdown reduction & no value \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Is PDV-$q$ a good method for this problem? The answer depends on what the problem is, and three periods of data, the last one never seen before the end, give a consistent answer. As a model that describes S\&P~500 volatility and prices its options with few parameters, it is good. Volatility is mostly a function of the past path, a conclusion that held on new data, with the same signs and similar values as in Guyon and Lekeufack. The superstatistical explanation of the fat tails is supported directly: returns are Gaussian at a given variance, the inverse temperature and the return tails give the same $q$, and that $q$ did not change from the training period to test set~2. This is the most physical result of the project. For options, the time series alone gets within about two volatility points, two calibrated parameters match a five-parameter Heston model on new data, and the path dependence gives the correct term structure of the skew. The central claim of the proposal, that the two terms complement each other, is confirmed in option prices.
+
+As a tool for hedging and for trading volatility, it is not good. Its forecasts of realized volatility are no better than those of GARCH or HAR. Its deltas are worse than a simple empirical correction because, like other complete models of the local-volatility type, it lets the smile move with the spot about twice as much as the market does. Its forecasts are built from the past path, so they cannot anticipate a crash that follows a calm period, and that is exactly when a variance seller needs a warning. The model itself also needs work. The residual noise is skewed, the inverse temperature has at least two time scales and a lognormal rather than Gamma law, the feedback gain is close to critical, and jumps are needed under the risk-neutral measure.
+
+These conclusions have limits. On test set~2 the option comparisons rest on 40 calibration days but are highly significant, while the hedging and trading comparisons (304 positions, 39 months) have little power. The scaled delta, the sized short, the jump variant and the re-set volatility level were added after I had seen earlier results. Test set~2 was a genuine out-of-sample test for each of them, but only one. Intraday data exist only for 2010--2020, so the experiments that need RV have no third period, the option sample has no expiries shorter than seven days, and the trading costs are approximate. Finally, Heston was recalibrated in full every month, which is a strong benchmark, while PDV-$q$ needs no hidden state to be calibrated at all.
+
+If I continued the project, I would first add a volatility factor that is only partly driven by returns, in the spirit of the path-dependent stochastic volatility of Guyon and Lekeufack, so that the model can separate the static skew from the way the skew moves with the spot. This is the most direct route to better hedging. Second, I would replace the symmetric $q$-Gaussian noise by a skewed one, or correlate the inverse temperature with returns, to describe the heavier left tail. Third, I would build the two-time-scale lognormal $\phi_t$ into the estimation itself, with a constraint that keeps the feedback below the critical point.
+

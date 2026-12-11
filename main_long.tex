@@ -1,0 +1,45 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{txfonts}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{Figures/}}
+\newcommand{\dd}{\mathrm{d}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{3pt}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+
+\newcommand{\fig}[3][0.66]{%
+\begin{figure}[htbp]\centering\includegraphics[width=#1\textwidth]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+
+\title{\sffamily\bfseries PDV-$q$ on S\&P~500 Data: Final Report\\[2pt]
+\large\mdseries Path-dependent volatility with a fluctuating inverse temperature, tested on returns, options, hedging and volatility trading}
+\author{Yijie Sun\\ NERS 590, Stochastic Dynamics of Complex Systems}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\input{Chapter_long/00_abstract}
+\input{Chapter_long/01_introduction}
+\input{Chapter_long/02_model}
+\input{Chapter_long/03_data_test_design}
+\input{Chapter_long/04_results}
+\input{Chapter_long/05_final_assessment}
+\input{Chapter_long/06_references}
+
+\end{document}

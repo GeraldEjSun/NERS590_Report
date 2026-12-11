@@ -1,0 +1,27 @@
+%======================================================================
+\section{Model}\label{sec:model}
+
+Under the real-world measure the model is
+\begin{equation}
+\frac{\dd S_t}{S_t}=c\,\dd t+\sigma_t\,\phi_t^{-1/2}\,\dd B_t,\qquad
+\sigma_t=\sigma_0+\gamma_1R_{1,t}+\gamma_2\sqrt{R_{2,t}},
+\label{eq:model}
+\end{equation}
+where $B_t$ is a Brownian motion and the two path variables are weighted sums of past daily returns $r$,
+\begin{equation}
+R_{1,t}=\sum_{i\ge0}K_1(i\Delta)\,r_{t-i},\qquad
+R_{2,t}=\sum_{i\ge0}K_2(i\Delta)\,r_{t-i}^2,\qquad
+K_j(\tau)=\frac{(\tau+\delta_j)^{-\alpha_j}}{Z_j},
+\label{eq:kernels}
+\end{equation}
+with $\Delta=1/252$ year and $Z_j$ chosen so that $\sum_iK_j(i\Delta)\Delta=1$. With this normalization $R_1$ is an annualized mean return (the recent trend) and $\sqrt{R_2}$ an annualized volatility (the recent activity). A negative $\gamma_1$ makes volatility rise after losses, and $0<\gamma_2<1$ makes a turbulent period keep volatility high. I call the model with $\phi_t\equiv1$ simply PDV.
+
+The inverse temperature $\phi_t$ stands for the news and liquidity shocks that the price path cannot predict. In the proposal it was a Cox--Ingersoll--Ross (CIR) process, $\dd\phi_t=\theta(\bar\phi-\phi_t)\dd t+\xi\sqrt{\phi_t}\,\dd\tilde B_t$, whose stationary Fokker--Planck solution is a Gamma density with shape $n/2$, $n=4\theta\bar\phi/\xi^2$. Averaging the Gaussian of Eq.~\eqref{eq:model} over it gives a Student-$t$ law, which is a Tsallis $q$-Gaussian
+\begin{equation}
+G_q(x)\propto\big[1+(q-1)\beta x^2\big]^{-1/(q-1)},\qquad q=1+\frac{2}{n+1}.
+\label{eq:qgauss}
+\end{equation}
+The intraday test of Sec.~\ref{sec:e4} rejected the CIR form in favor of a lognormal $\phi_t$ with two time scales, so in all later steps $\ln(1/\phi_t)$ is the sum of two independent Ornstein--Uhlenbeck (OU) processes, a fast one that is nearly white noise across days and a slow one with a correlation time of about two days. With this form Eq.~\eqref{eq:qgauss} holds only approximately. PDV-$q$ means Eq.~\eqref{eq:model} with this $\phi_t$.
+
+For option pricing I simulate the model under the risk-neutral measure by Monte Carlo, with six steps per trading day that carry the measured intraday variance profile (the overnight share in the first step), replacing $c$ by the interest rate minus the dividend yield and simulating the forward price. Two adjustments are calibrated to option prices: an additive shift $\Delta\sigma$ of $\sigma_0$, and a factor $\nu$ that scales the variance of $\ln(1/\phi_t)$, which acts as the price of $\phi$-risk. The jump variant (Sec.~\ref{sec:e9}) adds compound jumps with negative-binomial counts and lognormal sizes, compensated so that the drift is unchanged, and lets the jumps enter $R_1$ and $R_2$.
+

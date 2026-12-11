@@ -1,0 +1,7 @@
+%======================================================================
+\section{Data and test design}\label{sec:data}
+
+All data come from the University of Michigan WRDS subscription. OptionMetrics IvyDB gives the SPX index, the zero curve and 45~million SPX option quotes from 1996 to August 2025. From them I keep the standard monthly AM-settled out-of-the-money options with 7--180 days to expiry and $K/F\in[0.8,1.2]$, 2.8~million quotes from 2000 on, with the forward $F$ taken from put--call parity on each day and expiry. The Cboe VIX, the CRSP index file and the DJIA, NASDAQ-100 and Russell~2000 indices complete the daily data. TAQ gives SPY trades for 2010--2020 only (my account cannot read other years), from which I build 78 five-minute returns per day and the daily realized variance RV.
+
+The daily and option experiments use the split of Guyon and Lekeufack~\citep{guyon2023}: training on 2000--2018, test set~1 from January 2019 to May 13, 2022, and test set~2 from May 16, 2022 to August 29, 2025. Experiments that need RV use training 2010--2017 and testing 2018--2020. Before each experiment I wrote its pass criteria into a configuration file, and every change made after seeing a result is marked there with a date and reported as post hoc in this report. Test set~2 was opened once, at the end, with all parameters, criteria and code frozen. Confidence intervals come from a moving-block bootstrap with 252-day blocks unless stated otherwise, and forecasts are compared with Diebold--Mariano (DM) tests~\citep{diebold1995}.
+

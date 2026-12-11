@@ -1,0 +1,9 @@
+%======================================================================
+\section{Introduction}
+
+In class the stock price follows GBM, $\dd S_t=cS_t\,\dd t+\sigma S_t\,\dd B_t$, and hedging it gives the Black--Scholes (BS) formula~\citep{notes,black1973}. Real index returns break both assumptions behind it. Volatility clusters and rises after the market falls, and even returns divided by the current volatility have tails much heavier than a Gaussian~\citep{cont2001}. Option prices show the same thing, since the BS volatility that reproduces each market price (the implied volatility) is a curve that rises toward low strikes rather than one number.
+
+The proposal added one term for each failure. A path-dependent volatility $\sigma_t$~\citep{guyon2023} makes volatility a function of recent returns, which produces clustering and the leverage effect without new randomness. A fluctuating inverse temperature $\phi_t$~\citep{beck2001,beck2003} makes the noise Gaussian at any instant but fat-tailed on average, just as a Brownian particle in a medium whose temperature drifts slowly. The question of the project is whether these two terms, each simple, are enough to describe the S\&P~500: its returns, its option prices, and the profit and loss of hedging and trading volatility.
+
+The short answer is that PDV-$q$ is a good descriptive and pricing model but not a good hedging or trading tool. Section~\ref{sec:model} states the model and Sec.~\ref{sec:data} the data and the test design. Section~\ref{sec:results} goes through the experiments in the order of the proposal, and Sec.~\ref{sec:final} collects the results on the final test set and gives my overall assessment.
+

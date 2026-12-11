@@ -1,0 +1,5 @@
+%======================================================================
+\section{Introduction}
+
+In class the stock price follows GBM, $\dd S_t=cS_t\,\dd t+\sigma S_t\,\dd B_t$, which gives the Black--Scholes (BS) formula~\citep{notes,black1973}. Index returns break both of its assumptions: volatility clusters and rises after losses, and even returns divided by the current volatility have fat tails~\citep{cont2001}. The proposal added one term for each failure. A path-dependent volatility $\sigma_t$~\citep{guyon2023} produces clustering and the leverage effect from the past returns alone. A fluctuating inverse temperature $\phi_t$~\citep{beck2001,beck2003} keeps the noise Gaussian at any instant but makes it fat-tailed on average, like a Brownian particle in a medium whose temperature drifts slowly. This report asks whether the two terms are enough to describe the S\&P~500, its option prices, and the result of hedging and trading volatility. The answer is that PDV-$q$ is a good descriptive and pricing model but not a useful hedging or trading tool.
+

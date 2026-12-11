@@ -1,0 +1,24 @@
+%======================================================================
+\section{Final test and assessment}\label{sec:final}
+
+\begin{table}[htbp]\centering\small
+\caption{Results on test set~2 (May 16, 2022 to August 29, 2025), opened once with all settings frozen. Option errors are in volatility points.}\label{tab:test2}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}Y L{2.6cm}@{}}
+\toprule
+Experiment & Test set 2 & Verdict \\
+\midrule
+VIX from past returns & $R^2=0.827$; better than GARCH (0.62, $p=0.048$) and GJR (0.75, $p=0.033$) & holds \\
+Standardized returns & $q=1.249$ (training 1.246); tail, independence and PIT tests pass; exact shape rejected & holds, with a skew \\
+Options, no option data & PDV-$q$ 2.25, PDV 2.59, Borland 6.49, BS 8.97 & PDV-$q$ best \\
+Options, calibrated & PDV-$q$ (2 parameters) 1.31 against Heston (5) 1.30, $p=0.93$; with jumps 1.02, $p=0.02$ & tie; jumps beat Heston \\
+Skew term structure & exponent: market $-0.21$, PDV-$q$ $-0.24$, Heston $-0.37$ & PDV-$q$ right \\
+Delta hedging & PDV-$q$ 1.23 times BS (n.s.), worse than Hull--White ($p=0.03$) & no help \\
+Volatility trading & signals not predictive ($p\ge0.31$); sized short Sharpe 0.63 against 0.58 (n.s.) & no edge \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:test2} collects the final test. Over three periods, the last never seen before the end, the answer is consistent. As a model that describes S\&P~500 volatility and prices its options with few parameters, PDV-$q$ is good. Volatility is mostly a function of the past path. The fat tails come from a fluctuating inverse temperature, which I could measure directly and which gives the same $q$ as the return tails, unchanged on new data. Two calibrated parameters match the Heston model while getting the skew term structure right. The central claim of the proposal, that the two terms complement each other, is confirmed in option prices.
+
+As a tool for hedging and trading it is not good. Its deltas move the smile with the spot about twice as much as the market does, and its forecasts, built from the past path, cannot anticipate a crash after a calm period, which is exactly when a variance seller needs them. The hedging and trading tests have less power (304 positions and 39 months on test set~2). The jump variant, the scaled delta, the sized short and the re-set volatility level were added after earlier results, so each had only one true out-of-sample test. The most promising next step is a volatility factor that is only partly driven by returns, as in the path-dependent stochastic volatility of Guyon and Lekeufack, which would separate the static skew from its motion with the spot. Skewed noise and a stability constraint on the feedback would fix the remaining misfits of the time series.
+

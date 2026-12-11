@@ -2,8 +2,11 @@
 
 LaTeX source and figures of the final report: path-dependent volatility with a fluctuating inverse temperature (PDV-q), tested on S&P 500 returns, VIX, 5-minute SPY and SPX options.
 
-- `pdvq_final_report.tex` — condensed report (11 pages)
-- `pdvq_final_report_long.tex` — long version (19 pages)
-- `Figures/` — the 23 figures used by the two reports
+| File | Content |
+|---|---|
+| `main.tex` | condensed report (11 pages): preamble and title; chapters from `Chapter/` |
+| `main_long.tex` | long version (19 pages); chapters from `Chapter_long/` |
+| `Chapter/`, `Chapter_long/` | one file per section (abstract, introduction, ..., references) |
+| `Figures/` | the 23 figures used by the two reports |
 
-Build: `pdflatex pdvq_final_report.tex` (run twice); the bibliography is inline, no BibTeX needed.
+Overleaf: compiler pdfLaTeX; `main.tex` is the main document. To build the long version, choose `main_long.tex` under Menu → Main document. The bibliography is inline, no BibTeX needed.
