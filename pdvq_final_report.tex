@@ -1,0 +1,193 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{amsmath}
+\usepackage{txfonts}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{Figures/}}
+\newcommand{\dd}{\mathrm{d}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{3pt}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\textfraction}{0.12}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+
+\newcommand{\fig}[3][0.66]{%
+\begin{figure}[htbp]\centering\includegraphics[width=#1\textwidth]{#2}\caption{#3}\label{fig:#2}\end{figure}}
+\newcommand{\figpair}[4]{%
+\begin{figure}[htbp]\centering
+\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{#1}\caption{#2}\label{fig:#1}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{#3}\caption{#4}\label{fig:#3}\end{minipage}
+\end{figure}}
+
+\title{\sffamily\bfseries PDV-$q$ on S\&P~500 Data: Final Report\\[2pt]
+\large\mdseries Path-dependent volatility with a fluctuating inverse temperature}
+\author{Yijie Sun\\ NERS 590, Stochastic Dynamics of Complex Systems}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent I extended geometric Brownian motion (GBM) by two terms: a volatility $\sigma_t$ that depends on the past path of returns (Guyon and Lekeufack) and a slowly fluctuating inverse temperature $\phi_t$ that makes the noise a $q$-Gaussian (Beck's superstatistics). I tested this model, PDV-$q$, on S\&P~500 returns, the VIX, five-minute SPY trades and SPX options from WRDS, with pass criteria written before each test and a final test set (May 2022 to August 2025) opened only once. The past path explains 83--86\,\% of the variance of the VIX out of sample, returns divided by $\sigma_t$ are $q$-Gaussian with $q\approx1.25$ in every period, and intraday data confirm the superstatistical mechanism. Without option data the model prices SPX options to about 2.2 volatility points, and with two parameters per day it ties the five-parameter Heston model on the final test set. Its deltas and volatility forecasts, however, do not improve hedging or trading.
+\end{abstract}
+
+%======================================================================
+\section{Introduction}
+
+In class the stock price follows GBM, $\dd S_t=cS_t\,\dd t+\sigma S_t\,\dd B_t$, which gives the Black--Scholes (BS) formula~\citep{notes,black1973}. Index returns break both of its assumptions: volatility clusters and rises after losses, and even returns divided by the current volatility have fat tails~\citep{cont2001}. The proposal added one term for each failure. A path-dependent volatility $\sigma_t$~\citep{guyon2023} produces clustering and the leverage effect from the past returns alone. A fluctuating inverse temperature $\phi_t$~\citep{beck2001,beck2003} keeps the noise Gaussian at any instant but makes it fat-tailed on average, like a Brownian particle in a medium whose temperature drifts slowly. This report asks whether the two terms are enough to describe the S\&P~500, its option prices, and the result of hedging and trading volatility. The answer is that PDV-$q$ is a good descriptive and pricing model but not a useful hedging or trading tool.
+
+%======================================================================
+\section{Model, data and test design}\label{sec:model}
+
+The model is
+\begin{equation}
+\frac{\dd S_t}{S_t}=c\,\dd t+\sigma_t\,\phi_t^{-1/2}\,\dd B_t,\qquad
+\sigma_t=\sigma_0+\gamma_1R_{1,t}+\gamma_2\sqrt{R_{2,t}},
+\label{eq:model}
+\end{equation}
+with the path variables
+\begin{equation}
+R_{1,t}=\sum_{i\ge0}K_1(i\Delta)\,r_{t-i},\qquad
+R_{2,t}=\sum_{i\ge0}K_2(i\Delta)\,r_{t-i}^2,\qquad
+K_j(\tau)=\frac{(\tau+\delta_j)^{-\alpha_j}}{Z_j},
+\label{eq:kernels}
+\end{equation}
+where $r$ are daily returns, $\Delta=1/252$ year and $\sum_iK_j(i\Delta)\Delta=1$. $R_1$ is the recent trend and $\sqrt{R_2}$ the recent activity, both annualized. A negative $\gamma_1$ gives the leverage effect and $0<\gamma_2<1$ gives volatility clustering. I call the model with $\phi_t\equiv1$ PDV. In the proposal $\phi_t$ was a Cox--Ingersoll--Ross (CIR) process with a stationary Gamma law of shape $n/2$, and averaging the Gaussian over it gives the Tsallis $q$-Gaussian
+\begin{equation}
+G_q(x)\propto\big[1+(q-1)\beta x^2\big]^{-1/(q-1)},\qquad q=1+\frac{2}{n+1}.
+\label{eq:qgauss}
+\end{equation}
+The data (Sec.~\ref{sec:tails}) preferred a lognormal $\phi_t$ with two time scales, so PDV-$q$ uses $\ln(1/\phi_t)$ equal to the sum of two Ornstein--Uhlenbeck processes, one nearly white across days and one with a correlation time of about two days. For option pricing I simulate the model under the risk-neutral measure by Monte Carlo, with six steps per trading day that carry the measured intraday variance profile, and calibrate two numbers to option prices: a shift $\Delta\sigma$ of $\sigma_0$, and a factor $\nu$ on the variance of $\ln(1/\phi_t)$ that acts as the price of $\phi$-risk.
+
+The data come from WRDS: the SPX index and 2.8~million standard monthly SPX option quotes (OptionMetrics, 2000 to August 2025, out of the money, 7--180 days, $K/F\in[0.8,1.2]$), the VIX, and five-minute SPY trades from TAQ for 2010--2020. Daily and option experiments use the split of Guyon and Lekeufack: training 2000--2018, test set~1 from 2019 to May 2022, and test set~2 from May 2022 to August 2025, which I opened once at the end with everything frozen. Experiments that need intraday data use 2010--2017 for training and 2018--2020 for testing. I wrote the pass criteria before each experiment and mark every later change as post hoc. Tests on simulated paths showed that standard HAC errors are too small for kernels with a two-year memory, so all intervals come from a block bootstrap with 252-day blocks, and forecasts are compared by Diebold--Mariano (DM) tests~\citep{diebold1995}.
+
+%======================================================================
+\section{Results}
+
+\subsection{Volatility is mostly path-dependent}\label{sec:e1}
+
+Fitting $\sigma_t$ to the VIX by least squares on 2000--2018 reproduces Guyon and Lekeufack: $\gamma_1=-0.092$ (95\,\% interval $[-0.147,-0.043]$), $\gamma_2=0.845$ $[0.77,0.96]$, and power-law kernels with $\alpha_1=1.10$ and $\alpha_2=1.58$. About half of the weight of $R_2$ lies on returns older than a month. Figure~\ref{fig:fig01_vix_vs_pdv} shows that the volatility computed from past returns alone follows the VIX through every crisis of the 25 years, and Fig.~\ref{fig:fig02_vix_vs_pdv_test2} shows the final test set in detail. Out of sample it explains 86\,\% of the VIX variance on test set~1 (Guyon and Lekeufack report 85.5\,\%) and 83\,\% on test set~2, significantly more than GARCH~\citep{bollerslev1986} and GJR-GARCH~\citep{gjr1993} (Fig.~\ref{fig:fig04_vix_r2_by_period}; on test set~2, DM $p=0.048$ and 0.033). The activity term carries most of this ($\sqrt{R_2}$ alone gives $R^2=0.80$), the leverage term adds the rest, and the time direction matters: fitted on the time-reversed series, $R^2$ drops from 0.84 to $-0.26$. The misses are VIX spikes without large returns, such as August~2024, and the first days of the April~2025 tariff shock, when the VIX rose before the losses did. For future realized volatility, however, PDV is only as good as GARCH, and the HAR model~\citep{corsi2009} is slightly better (not significant). The path explains the market's expectation of volatility much better than it forecasts the realized one.
+
+\fig[1.0]{fig01_vix_vs_pdv}{The VIX (black) and the path-dependent volatility $\sigma_t$ computed from past S\&P~500 returns (blue), with parameters fitted on 2000--2018 only. The shaded periods are the two test sets.}
+
+\fig[1.0]{fig02_vix_vs_pdv_test2}{Same as Fig.~\ref{fig:fig01_vix_vs_pdv} for test set~2, which was opened only once with all parameters frozen.}
+
+\fig[0.66]{fig04_vix_r2_by_period}{Fraction of the variance of the VIX explained by each model, fitted on 2000--2018 only.}
+
+\subsection{The fat tails: a \texorpdfstring{$q$}{q}-Gaussian from a fluctuating temperature}\label{sec:tails}
+
+The standardized return $\varepsilon_{t+1}=r_{t+1}/(\sigma_t\sqrt\Delta)$ is what the noise in Eq.~\eqref{eq:model} must describe. On 2000--2018 its maximum-likelihood $q$ is 1.246 $[1.21,1.29]$, against 1.55 for raw returns, so the path-dependent volatility absorbs about half of the fat tails. The fit carries over to test set~2 unchanged (Fig.~\ref{fig:fig06_residual_density_test2}): $q$ refitted there is 1.249, the variance ratio is 1.04, and the probability-integral-transform test~\citep{berkowitz2001}, the tail exponents and the Ljung--Box test all pass. Only the exact shape is rejected (Anderson--Darling $p=0.008$), because losses have a heavier tail than the symmetric $q$-Gaussian and gains a thinner one (Fig.~\ref{fig:fig07_residual_tails}; skewness $-0.45$ to $-0.49$).
+
+\figpair{fig06_residual_density_test2}{Density of the standardized return on test set~2 (dots) with the $q$-Gaussian fitted on 2000--2018 and a Gaussian of the same variance.}
+{fig07_residual_tails}{Fraction of days with a standardized loss or gain larger than a given size (2000--2018), against the symmetric $q$-Gaussian and a Gaussian.}
+
+Superstatistics predicts more than the shape. If the temperature changes slowly, returns within one day should be Gaussian, and the day-to-day spread of the temperature should give the same $q$ as the return tails. Five-minute data measure the daily inverse temperature as $\hat\phi_{t+1}=(1-s_{\rm on})\sigma_t^2\Delta/\mathrm{RV}_{t+1}$, where RV is the sum of 78 squared five-minute returns and $s_{\rm on}=0.40$ is the overnight share of the variance. Both predictions hold. Intraday returns divided by $\sqrt{\mathrm{RV}}$ have the excess kurtosis of a Gaussian ($p=0.27$). Because $\hat\phi$ is noisy, I estimated its parameters by indirect inference~\citep{gourieroux1993}: the $\hat\phi$ statistics alone give $q=1.32$ $[1.31,1.35]$, and the return tails alone give $q=1.33$ $[1.27,1.40]$. The details differ from the CIR process of the proposal. The distribution of $\hat\phi$ is closer to lognormal than to Gamma (Fig.~\ref{fig:fig08_phi_distribution}, AIC lower by 47.5, which is not an artifact of the measurement noise), and its autocorrelation needs a fast and a slow component, which is why PDV-$q$ uses two lognormal factors.
+
+The alternative mechanism of Borland~\citep{borland2002}, a feedback of the distribution on the volatility, is self-similar and predicts the same $q$ at every holding period. In the data $q$ falls toward 1 as returns are summed over more days (Fig.~\ref{fig:fig09_q_vs_horizon}), as superstatistics predicts, so I use Borland's model only as a pricing benchmark. Rolling-window estimates show $q$ higher after crises, but not significantly, with no smooth relaxation~\citep{devi2026} and no forecasting value out of sample, so a time-varying $q(t)$ is a description only.
+
+\figpair{fig08_phi_distribution}{Distribution of the logarithm of the measured daily inverse temperature (2010--2017) with Gamma and lognormal fits.}
+{fig09_q_vs_horizon}{Fitted $q$ of $T$-day returns (2000--2018) with 95\,\% bootstrap intervals. Superstatistics predicts the decline toward the Gaussian value 1.}
+
+Two further checks completed the time-series model. The number of extreme days, where $|\varepsilon|$ exceeds the 99.75\,\% quantile of the fitted $q$-Gaussian, matches the model in every period (Kupiec test~\citep{kupiec1995}; test set~2: 6 against 4.1 expected, $p=0.39$), so no jump term is needed under the real-world measure. Simulated 2010--2020 histories of PDV-$q$ reproduce all 21 stylized facts I compared (tails, volatility clustering, leverage, drawdowns), while GBM fails 16 of them (Fig.~\ref{fig:fig12_stylized_facts_pvalues}). This needed one post-hoc change. The least-squares fit is a forecasting regression whose fixed point gave a volatility level 2--3 times too low, so I re-set $\sigma_0$ to the training level. Two features stay too weak in every model, the time-reversal asymmetry of Zumbach~\citep{zumbach2009} and the leverage correlation at 21 days. Also, 2--6\,\% of simulated histories hit the 200\,\% volatility cap, which shows that the feedback is close to critical.
+
+\fig[0.62]{fig12_stylized_facts_pvalues}{Two-sided $p$-value of each observed 2010--2020 statistic within the distribution of 500 simulated histories (after re-setting the volatility level). Values at the left edge mean that no simulated history was as extreme as the data.}
+
+\subsection{Option prices}\label{sec:e9}
+
+I priced the options by Monte Carlo under the risk-neutral model (Monte Carlo error about 0.07 volatility points) and measured each model by its daily root-mean-square implied-volatility error (IVRMSE) in volatility points. In protocol P0 no option price is used: parameters come from the time series and the state $(R_1,R_2)$ from past returns. In protocol P1 each model is calibrated on the first Wednesday of each month, with one parameter for BS, Borland and PDV, two for PDV-$q$, and five for Heston~\citep{heston1993} (priced with the COS method~\citep{fang2008}), and then prices the next day with the same parameters.
+
+Without option data (Fig.~\ref{fig:fig13_ivrmse_no_option_data}) PDV-$q$ is within 2.2 points of the market in training and on test set~2, against 8.5--11.3 for BS and 6.5--8.8 for Borland's model, and most of its error is a level shift of $-1.5$ points, the variance risk premium. Path dependence gives the level and skew of the smile and $\phi_t$ its curvature, so PDV-$q$ beats PDV in every period and protocol (DM $p\le10^{-6}$), which was the main pre-registered criterion. With calibration (Fig.~\ref{fig:fig14_ivrmse_calibrated_next_day}), Heston was clearly better in training and on test set~1, but on test set~2 the two are tied: 1.31 against 1.30 points on the calibration day ($p=0.93$) and 1.55 against 1.38 on the next day ($p=0.13$). The calibrated $\nu$ is about 2, so options price twice the dispersion of $\phi$ seen in the time series.
+
+\fig[0.7]{fig13_ivrmse_no_option_data}{Mean daily implied-volatility error when no option price is used (protocol P0, every Wednesday).}
+
+\fig[0.7]{fig14_ivrmse_calibrated_next_day}{Mean implied-volatility error on the day after calibration (protocol P1, first Wednesday of each month). The number of parameters calibrated per day is in brackets.}
+
+The advantage of PDV-$q$ lies in short maturities (Fig.~\ref{fig:fig15_smile_short_maturity}). The at-the-money skew of the market decays with maturity $\tau$ as $\tau^{-0.24}$. PDV-$q$ gives $\tau^{-0.22}$ because its kernels act on all time scales at once, while Heston's single mean-reversion rate gives $\tau^{-0.37}$ (Fig.~\ref{fig:fig17_skew_term_structure}). The one systematic miss of PDV-$q$ was short-dated deep out-of-the-money puts, priced 2.8 points too low in training (Fig.~\ref{fig:fig18_short_dated_bias}). A jump variant added afterwards (five parameters per day, like Heston) removes this bias and on test set~2 beats Heston on the calibration day (1.02 against 1.30, $p=0.02$). Its jumps are rare and negative, about $-3.6\,\%$ once a year, and act as a crash premium.
+
+\figpair{fig15_smile_short_maturity}{Implied volatility on October 5, 2022 (test set~2, VIX 28.6) at 16 days to expiry, market and models calibrated that day.}
+{fig17_skew_term_structure}{At-the-money skew against time to expiry on all monthly calibration days 2000--2025, with power-law fits.}
+
+\fig[0.62]{fig18_short_dated_bias}{Mean difference between model and market implied volatility for options with 7--30 days to expiry, by moneyness, pooled over all monthly calibration days 2000--2025.}
+
+\subsection{Delta hedging}\label{sec:e10}
+
+On every Wednesday I bought four options with about 30 days to expiry (puts near BS delta $-0.25$ and $-0.50$, calls near $+0.25$ and $+0.50$), hedged them daily for 21 trading days with the forward, and recorded the hedging error with a cost of 1 basis point per trade. This gives 2092 positions in 2000--2022 and 304 on test set~2. The model delta of PDV-$q$ includes the change of the state with the spot, $\partial V/\partial F+\sum_j(\partial V/\partial R_j)(\partial R_j/\partial F)$. It hedges worse than the plain BS delta in every period (Fig.~\ref{fig:fig19_hedging_error_ratio}), and on test set~2 it is significantly worse than the empirical minimum-variance delta of Hull and White~\citep{hull2017} ($p=0.03$), which is best in every period.
+
+\fig[0.74]{fig19_hedging_error_ratio}{Mean squared hedging error of 30-day options hedged daily for 21 days, relative to the BS delta with the option's own implied volatility (vertical line). Hull--White coefficients and the factor 0.305 were fitted on 2000--2018.}
+
+Figure~\ref{fig:fig20_delta_correction_scatter} shows why. Both methods lower the BS delta, because a falling market raises volatility, but the correction of PDV-$q$ is about twice as large. In PDV-$q$ the volatility is a fixed function of the path, so a move of the spot moves the whole smile as the leverage coefficient $\gamma_1$ dictates. This is the known weakness of complete models of the local-volatility type~\citep{hagan2002}. The model gets the static skew right (Fig.~\ref{fig:fig17_skew_term_structure}) but moves it too much with the spot. Scaling the correction by 0.305 (post hoc) helps (0.85 times BS on test set~2) but stays behind Hull--White.
+
+\fig[0.52]{fig20_delta_correction_scatter}{Correction to the BS delta implied by PDV-$q$ against the empirical Hull--White correction, for every option and day of 2000--2022.}
+
+\subsection{Volatility trading and a crisis warning}\label{sec:e11}
+
+Every 21 trading days from 2002 to 2025 I re-estimated the models on the data available at the time and held one month of variance with profit $\Pi=(\mathrm{RV}_{21}^2-\mathrm{VIX}^2)/(2\,\mathrm{VIX})$, positioned by the standardized gap $z$ between the forecast and the VIX. The forecast has some timing information in 2002--2018 (slope $p=0.007$), but too little to trade (Fig.~\ref{fig:fig21_cumulative_pnl}). Letting it choose the sign gives up the variance risk premium of about 2.4 points per month that always selling variance earns. Using it only to size the short raised the Sharpe ratio from 1.05 to 1.38 in 2002--2018, not significantly, and made the Covid crash worse, because the calm path before the crash gave a low forecast and the strategy sold more. On test set~2 no signal is predictive ($p\ge0.31$). I also tested the topological crash warning of Gidea and Katz~\citep{gidea2018}, the persistence-landscape norm of 50-day clouds of four index returns. It turned out to measure how differently the indices move rather than crash risk. Its largest values are in 2000, when technology and traditional stocks moved apart, and on the days of greatest panic the four indices fall together, the cloud collapses toward a line and the loops vanish (Fig.~\ref{fig:fig23_tda_norm_scale_free}). Its trend test flags 37--49\,\% of all 250-day windows as rising, and as a risk overlay it never reduced the drawdown.
+
+\fig[1.0]{fig21_cumulative_pnl}{Cumulative profit and loss of a one-month variance position, re-estimated every 21 trading days with data available at the time, with costs of 0.5 volatility points per unit of turnover. ``Sets the size'' was added post hoc.}
+
+\fig[1.0]{fig23_tda_norm_scale_free}{Persistence-landscape norm of the 50-day cloud of daily returns of the S\&P~500, DJIA, NASDAQ-100 and Russell~2000, after dividing each window's returns by their own volatility, with its rolling three-month median. Dots mark the days of greatest panic in 2008 and 2020.}
+
+%======================================================================
+\section{Final test and assessment}\label{sec:final}
+
+\begin{table}[htbp]\centering\small
+\caption{Results on test set~2 (May 16, 2022 to August 29, 2025), opened once with all settings frozen. Option errors are in volatility points.}\label{tab:test2}
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}Y L{2.6cm}@{}}
+\toprule
+Experiment & Test set 2 & Verdict \\
+\midrule
+VIX from past returns & $R^2=0.827$; better than GARCH (0.62, $p=0.048$) and GJR (0.75, $p=0.033$) & holds \\
+Standardized returns & $q=1.249$ (training 1.246); tail, independence and PIT tests pass; exact shape rejected & holds, with a skew \\
+Options, no option data & PDV-$q$ 2.25, PDV 2.59, Borland 6.49, BS 8.97 & PDV-$q$ best \\
+Options, calibrated & PDV-$q$ (2 parameters) 1.31 against Heston (5) 1.30, $p=0.93$; with jumps 1.02, $p=0.02$ & tie; jumps beat Heston \\
+Skew term structure & exponent: market $-0.21$, PDV-$q$ $-0.24$, Heston $-0.37$ & PDV-$q$ right \\
+Delta hedging & PDV-$q$ 1.23 times BS (n.s.), worse than Hull--White ($p=0.03$) & no help \\
+Volatility trading & signals not predictive ($p\ge0.31$); sized short Sharpe 0.63 against 0.58 (n.s.) & no edge \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:test2} collects the final test. Over three periods, the last never seen before the end, the answer is consistent. As a model that describes S\&P~500 volatility and prices its options with few parameters, PDV-$q$ is good. Volatility is mostly a function of the past path. The fat tails come from a fluctuating inverse temperature, which I could measure directly and which gives the same $q$ as the return tails, unchanged on new data. Two calibrated parameters match the Heston model while getting the skew term structure right. The central claim of the proposal, that the two terms complement each other, is confirmed in option prices.
+
+As a tool for hedging and trading it is not good. Its deltas move the smile with the spot about twice as much as the market does, and its forecasts, built from the past path, cannot anticipate a crash after a calm period, which is exactly when a variance seller needs them. The hedging and trading tests have less power (304 positions and 39 months on test set~2). The jump variant, the scaled delta, the sized short and the re-set volatility level were added after earlier results, so each had only one true out-of-sample test. The most promising next step is a volatility factor that is only partly driven by returns, as in the path-dependent stochastic volatility of Guyon and Lekeufack, which would separate the static skew from its motion with the spot. Skewed noise and a stability constraint on the feedback would fix the remaining misfits of the time series.
+
+%======================================================================
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+
+\bibitem{notes} Y.~Z., \emph{Stochastic Dynamics of Complex Systems}, NERS 590 lecture notes, University of Michigan (2026).
+\bibitem{black1973} F.~Black and M.~Scholes, ``The pricing of options and corporate liabilities,'' \emph{J.\ Political Economy} \textbf{81}, 637--654 (1973).
+\bibitem{cont2001} R.~Cont, ``Empirical properties of asset returns: stylized facts and statistical issues,'' \emph{Quantitative Finance} \textbf{1}, 223--236 (2001).
+\bibitem{guyon2023} J.~Guyon and J.~Lekeufack, ``Volatility is (mostly) path-dependent,'' \emph{Quantitative Finance} \textbf{23}, 1221--1258 (2023).
+\bibitem{beck2001} C.~Beck, ``Dynamical foundations of nonextensive statistical mechanics,'' \emph{Phys.\ Rev.\ Lett.} \textbf{87}, 180601 (2001).
+\bibitem{beck2003} C.~Beck and E.\,G.\,D.~Cohen, ``Superstatistics,'' \emph{Physica A} \textbf{322}, 267--275 (2003).
+\bibitem{diebold1995} F.\,X.~Diebold and R.\,S.~Mariano, ``Comparing predictive accuracy,'' \emph{J.\ Business \& Economic Statistics} \textbf{13}, 253--263 (1995).
+\bibitem{bollerslev1986} T.~Bollerslev, ``Generalized autoregressive conditional heteroskedasticity,'' \emph{J.\ Econometrics} \textbf{31}, 307--327 (1986).
+\bibitem{gjr1993} L.\,R.~Glosten, R.~Jagannathan, and D.\,E.~Runkle, ``On the relation between the expected value and the volatility of the nominal excess return on stocks,'' \emph{J.\ Finance} \textbf{48}, 1779--1801 (1993).
+\bibitem{corsi2009} F.~Corsi, ``A simple approximate long-memory model of realized volatility,'' \emph{J.\ Financial Econometrics} \textbf{7}, 174--196 (2009).
+\bibitem{berkowitz2001} J.~Berkowitz, ``Testing density forecasts, with applications to risk management,'' \emph{J.\ Business \& Economic Statistics} \textbf{19}, 465--474 (2001).
+\bibitem{gourieroux1993} C.~Gouri\'eroux, A.~Monfort, and E.~Renault, ``Indirect inference,'' \emph{J.\ Applied Econometrics} \textbf{8}, S85--S118 (1993).
+\bibitem{borland2002} L.~Borland, ``Option pricing formulas based on a non-Gaussian stock price model,'' \emph{Phys.\ Rev.\ Lett.} \textbf{89}, 098701 (2002).
+\bibitem{devi2026} S.~Devi, ``Relaxation times for nonextensive systems using gradient flow for the maximization of Tsallis entropy: an application to financial market dynamics,'' arXiv:2606.23873 (2026).
+\bibitem{kupiec1995} P.\,H.~Kupiec, ``Techniques for verifying the accuracy of risk measurement models,'' \emph{J.\ Derivatives} \textbf{3}, 73--84 (1995).
+\bibitem{zumbach2009} G.~Zumbach, ``Time reversal invariance in finance,'' \emph{Quantitative Finance} \textbf{9}, 505--515 (2009).
+\bibitem{heston1993} S.\,L.~Heston, ``A closed-form solution for options with stochastic volatility with applications to bond and currency options,'' \emph{Rev.\ Financial Studies} \textbf{6}, 327--343 (1993).
+\bibitem{fang2008} F.~Fang and C.\,W.~Oosterlee, ``A novel pricing method for European options based on Fourier-cosine series expansions,'' \emph{SIAM J.\ Sci.\ Comput.} \textbf{31}, 826--848 (2008).
+\bibitem{hull2017} J.~Hull and A.~White, ``Optimal delta hedging for options,'' \emph{J.\ Banking \& Finance} \textbf{82}, 180--190 (2017).
+\bibitem{hagan2002} P.\,S.~Hagan, D.~Kumar, A.\,S.~Lesniewski, and D.\,E.~Woodward, ``Managing smile risk,'' \emph{Wilmott Magazine}, 84--108 (2002).
+\bibitem{gidea2018} M.~Gidea and Y.~Katz, ``Topological data analysis of financial time series: landscapes of crashes,'' \emph{Physica A} \textbf{491}, 820--834 (2018).
+
+\end{thebibliography}
+\end{document}
