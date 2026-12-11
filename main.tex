@@ -1,52 +1,90 @@
-\documentclass[11pt,letterpaper]{article}
+%==============================================================================
+%  NERS 590 final report (report style, same layout as the prelim report)
+%  Compile on Overleaf with pdfLaTeX (run twice); the bibliography is inline.
+%==============================================================================
+\documentclass[11pt,letterpaper,oneside]{report}
 
+%------------------------------- Packages -------------------------------------
+\usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[scaled=0.92]{helvet}
-\usepackage{amsmath}
-\usepackage{txfonts}
-\usepackage[letterpaper,margin=1in]{geometry}
-\usepackage{microtype}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,bm}
 \usepackage{graphicx}
-\usepackage{booktabs,tabularx,array}
-\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
-\usepackage[numbers,sort&compress]{natbib}
+\usepackage{booktabs}
+\usepackage{array}
 \usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage[labelsep=colon]{caption}
+\usepackage{titlesec}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
 
 \graphicspath{{Figures/}}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}
 \newcommand{\dd}{\mathrm{d}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
-\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\setlength{\parskip}{3pt}
-\renewcommand{\floatpagefraction}{0.8}
-\renewcommand{\topfraction}{0.85}
-\renewcommand{\textfraction}{0.12}
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
 
-\newcommand{\fig}[3][0.66]{%
-\begin{figure}[htbp]\centering\includegraphics[width=#1\textwidth]{#2}\caption{#3}\label{fig:#2}\end{figure}}
-\newcommand{\figpair}[4]{%
-\begin{figure}[htbp]\centering
-\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{#1}\caption{#2}\label{fig:#1}\end{minipage}\hfill
-\begin{minipage}[t]{0.49\textwidth}\centering\includegraphics[width=\textwidth]{#3}\caption{#4}\label{fig:#3}\end{minipage}
-\end{figure}}
+%------------------------- Caption style --------------------------------------
+% "Figure 3.1: Bold title. Normal description..."
+\captionsetup{font=normalsize, labelfont=rm, justification=justified}
 
-\title{\sffamily\bfseries PDV-$q$ on S\&P~500 Data: Final Report\\[2pt]
-\large\mdseries Path-dependent volatility with a fluctuating inverse temperature}
-\author{Yijie Sun\\ NERS 590, Stochastic Dynamics of Complex Systems}
-\date{December 2026}
+%---------------------- Chapter heading style ---------------------------------
+\titleformat{\chapter}[display]
+  {\centering\normalfont\huge\bfseries}
+  {\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {0pt}
+  {\huge}
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titleformat{name=\chapter,numberless}[display]
+  {\centering\normalfont\huge\bfseries}{}{0pt}{\huge}
+\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{20pt}
+\titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{1.5ex plus .5ex}{0.6em}
+\setcounter{secnumdepth}{2}
+\renewcommand{\bibname}{Bibliography}
 
+%--------------------------- Title page info ----------------------------------
+\newcommand{\reporttitle}{Path-Dependent Volatility with $q$-Gaussian Noise (PDV-$q$):\\[4pt] Black--Scholes with a Fluctuating Temperature}
+\newcommand{\authorname}{Yijie Sun}
+
+%==============================================================================
 \begin{document}
-\maketitle
 
-\input{Chapter/00_abstract}
-\input{Chapter/01_introduction}
-\input{Chapter/02_model}
-\input{Chapter/03_volatility}
-\input{Chapter/04_tails}
-\input{Chapter/05_options}
-\input{Chapter/06_hedging}
-\input{Chapter/07_conclusion}
-\input{Chapter/08_references}
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\LARGE\bfseries \reporttitle \par}
+  \vspace{1.2cm}
+  {\large by \par}
+  \vspace{0.6cm}
+  {\Large \authorname \par}
+  \vspace{2.5cm}
+  {\Large\bfseries Final Report \par}
+  \vspace{0.6cm}
+  {\large NERS 590: Stochastic Dynamics of Complex Systems \par}
+  \vspace{0.3cm}
+  {\large University of Michigan, Ann Arbor \par}
+  \vfill
+  {\large December 2026 \par}
+  \vspace*{1.5cm}
+\end{titlepage}
+
+\setcounter{page}{1}
+\input{Chapter/abstract}
+
+\input{Chapter/ch1_introduction}
+
+\input{Chapter/ch2_methods}
+
+\input{Chapter/ch3_results}
+
+\input{Chapter/ch4_conclusion}
+
+\input{Chapter/bibliography}
 
 \end{document}
