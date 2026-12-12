@@ -26,27 +26,7 @@ in volatility points (1 point = 1\,\% of implied volatility).
 
 Two parameters are tuned to each day's option prices: the level shift $\Delta\sigma$ of Eq.~\eqref{eq:sigopt} and the tail spread $\nu$, which scales the variance of the temperature, $\mathrm{Var}[\ln(1/\varphi_t)]=(0.73+0.15)\,\nu$, so that $\nu=1$ is the value measured from five-minute data. They minimize the day's IVRMSE with the Nelder--Mead method, starting from $(\Delta\sigma,\nu)=(0.03,1)$; every trial re-runs the Monte Carlo with the same random numbers (10{,}000 pairs), so the error surface is smooth. In protocol P1 the models are calibrated on the first Wednesday of each month (40 days and 51{,}373 quotes in the final test set). In protocol P0 no option price is used at all ($\Delta\sigma=0$, $\nu=1$), on every Wednesday (169 days and 207{,}990 quotes). The main benchmark is the Heston model~\citep{heston1993}, whose five parameters (initial variance, mean-reversion rate, long-run variance, volatility of volatility and correlation) are fitted to the same quotes and priced with the COS method~\citep{fang2008}; BS with one volatility per day is the baseline.
 
-\paragraph{Result for one option} Table~\ref{tab:example} follows one option through the four steps: a put on October 5, 2022 (final test set, VIX 28.6\,\%) with strike 3425 and 16 calendar days (11 trading days) to expiry. On that day the path state gives a starting volatility of 23.6\,\%, and the calibrated parameters are $\Delta\sigma=0.0016$ and $\nu=1.48$. The simulated distribution of $X_T$ has a long left tail, because a simulated drop raises the next day's $\sigma_t$; its 1\,\% and 99\,\% quantiles lie 17\,\% below and 11\,\% above the forward. The strike lies 9.5\,\% below the forward, and 5.1\,\% of the paths end below it. The average discounted payoff is 9.25 with a sampling error of 0.28; the control variate moves it to 9.27 and lowers the error to 0.23. Black-76 converts 9.27 into an implied volatility of 34.1\,\%, against 33.4\,\% in the market. Over all options, the Monte Carlo error of the implied volatility is about 0.07 volatility points, much smaller than the differences between models.
-
-\begin{table}[htbp]
-  \centering
-  \caption{\textbf{One option through the Monte Carlo steps.} Put with strike 3425 on October 5, 2022, expiring after 11 trading days; 50{,}000 simulated paths.}
-  \label{tab:example}
-  \begin{tabular}{@{}lll@{}}
-    \toprule
-    Step & Quantity & Value \\
-    \midrule
-    Start & volatility from the path, $\sigma_t+\Delta\sigma$ & 23.6\,\% \\
-    1. Simulate paths & calibrated $\Delta\sigma$, $\nu$ & 0.0016, 1.48 \\
-    2. Distribution at expiry & mean, standard deviation of $X_T$ & 1.000, 0.056 \\
-     & strike $k=K/F_0$; share of paths below it & 0.905; 5.1\,\% \\
-    3. Average and discount & price, plain average (s.e.) & 9.25 (0.28) \\
-     & price with control variate (s.e.) & 9.27 (0.23) \\
-    4. Invert Black-76 & model implied volatility & 34.1\,\% \\
-     & market implied volatility & 33.4\,\% \\
-    \bottomrule
-  \end{tabular}
-\end{table}
+\paragraph{Result for one option} One option illustrates the four steps: a put on October 5, 2022 (final test set, VIX 28.6\,\%) with strike 3425 and 16 calendar days (11 trading days) to expiry. On that day the path state gives a starting volatility of 23.6\,\%, and the calibrated parameters are $\Delta\sigma=0.0016$ and $\nu=1.48$. The simulated distribution of $X_T$ has a long left tail, because a simulated drop raises the next day's $\sigma_t$; its 1\,\% and 99\,\% quantiles lie 17\,\% below and 11\,\% above the forward. The strike lies 9.5\,\% below the forward, and 5.1\,\% of the paths end below it. The average discounted payoff is 9.25 with a sampling error of 0.28; the control variate moves it to 9.27 and lowers the error to 0.23. Black-76 converts 9.27 into an implied volatility of 34.1\,\%, against 33.4\,\% in the market. Over all options, the Monte Carlo error of the implied volatility is about 0.07 volatility points, much smaller than the differences between models.
 
 \paragraph{Result for the smile} The shape of the model smile comes from the past returns, and the two calibrated parameters have distinct roles. Changing $\Delta\sigma$ by $\pm0.03$ moves the whole smile of October 5, 2022 up or down by about 4 volatility points, while raising $\nu$ from 1 to 3 lifts both wings, the left from 44.7\,\% to 48.6\,\% and the right from 22.2\,\% to 27.4\,\%, while the middle of the smile drops by only one point. Calibrated on that day, PDV-$q$ follows the steep short-dated skew of the market (Figure~\ref{fig:smile}). Its error over all 1284 options of the day is 0.36 volatility points, against 0.71 for Heston, which cannot bend enough at short maturities, and 5.37 for BS with one flat volatility.
 
