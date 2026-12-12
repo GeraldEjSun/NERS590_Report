@@ -2,15 +2,15 @@
 \subsection{Hedging}
 \label{sec:hedging}
 
-To test the deltas, every Wednesday four options with about 30 days to expiry are bought: puts near a BS delta of $-0.25$ and $-0.50$ and calls near $+0.25$ and $+0.50$. Each is hedged daily with the forward for 21 trading days, with a cost of 1 basis point per trade, and the squared hedging error is recorded. This gives 2092 positions in 2000--2022 and 304 in the final test set. The delta of PDV-$q$ includes the change of the path state with the spot,
+To test the deltas, every Wednesday four options with about 30 days to expiry, two puts and two calls, are bought and hedged daily with the forward for 21 trading days, including a small trading cost, and the squared hedging error is recorded. The delta of PDV-$q$ includes the change of the path state with the spot,
 \begin{equation}
 \Delta^{\text{PDV-}q}=\frac{\partial V}{\partial F}+\sum_{k=1,2}\frac{\partial V}{\partial R_k}\,\frac{\partial R_k}{\partial F},
 \end{equation}
 computed by bumping the spot with common random numbers. It is compared with the BS delta at the option's own implied volatility and with the empirical minimum-variance delta of Hull and White~\citep{hull2017}, whose coefficients are fitted on 2000--2018.
 
-A model that prices options well does not necessarily hedge them well. Relative to the BS delta, the mean squared hedging error of PDV-$q$ is 1.15, 1.80 and 1.23 times larger in training, test set~1 and the final test set. The empirical Hull--White delta is the best in every period (0.81, 0.67 and 0.77 times BS) and significantly better than PDV-$q$ on the final test set ($p=0.03$).
+A model that prices options well does not necessarily hedge them well. In every period the PDV-$q$ delta leaves a larger hedging error than the plain BS delta (1.23 times as large on the final test set), while the empirical Hull--White delta is the best everywhere and significantly better than PDV-$q$ on the final test set.
 
-Figure~\ref{fig:delta} shows the reason. Both methods lower the BS delta, because a falling market raises the volatility, but the correction of PDV-$q$ is about twice as large (slope 1.86). In PDV-$q$ the volatility is a fixed function of the path, so a move of the spot moves the whole smile by the amount that the leverage coefficient $\gamma_1$, estimated from the time series, dictates. This is the known weakness of complete models of the local-volatility type~\citep{hagan2002}: the model gets the static skew right (Section~\ref{sec:pricing}) but moves it too much with the spot. Scaling the correction by 0.305, a factor fitted on 2000--2018 after the main tests, lowers the error to 0.85 times BS on the final test set, still behind Hull--White.
+Figure~\ref{fig:delta} shows the reason. Both methods lower the BS delta, because a falling market raises the volatility, but the correction of PDV-$q$ is about twice as large. In PDV-$q$ the volatility is a fixed function of the path, so a move of the spot moves the whole smile by the amount that the leverage coefficient $\gamma_1$, estimated from the time series, dictates. This is the known weakness of complete models of the local-volatility type~\citep{hagan2002}: the model gets the static skew right (Section~\ref{sec:pricing}) but moves it too much with the spot. Shrinking the correction to about a third, a factor fitted after the main tests, helps but still falls behind Hull--White.
 
 \begin{figure}[htbp]
   \centering
