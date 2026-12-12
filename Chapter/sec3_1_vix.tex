@@ -15,40 +15,22 @@ together with its asymmetric version GJR-GARCH~\citep{gjr1993} and an exponentia
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Out-of-sample VIX prediction (left) and tail parameter $q$ (right).} Left: fraction of the variance of the VIX explained ($R^2$) on test set~1 (2019--2022) and the final test set (2022--2025); in brackets, the Diebold--Mariano $p$-value of PDV against the benchmark (squared error). Right: $q$ of Eq.~\eqref{eq:qgauss} at each stage of Section~\ref{sec:tails}, with 95\,\% intervals where available; the mixture and the indirect-inference estimates use five-minute SPY data of 2010--2017.}
+  \caption{\textbf{Out-of-sample VIX prediction.} Fraction of the variance of the VIX explained ($R^2$) on test set~1 (2019--2022) and the final test set (2022--2025); in brackets, the Diebold--Mariano $p$-value of PDV against the benchmark (squared error).}
   \label{tab:vix}
   \small
-  \begin{minipage}[t]{0.47\textwidth}
-    \centering
-    \begin{tabular}[t]{@{}lcc@{}}
-      \toprule
-      Model & Test 1 & Final test \\
-      \midrule
-      PDV & 0.860 & 0.827 \\
-      GJR-GARCH & 0.703 (0.064) & 0.752 (0.033) \\
-      GARCH(1,1) & 0.685 (0.026) & 0.622 (0.048) \\
-      EWMA & 0.655 (0.009) & 0.569 (0.013) \\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}\hfill
-  \begin{minipage}[t]{0.50\textwidth}
-    \centering
-    \begin{tabular}[t]{@{}lc@{}}
-      \toprule
-      Series / method & $q$ \\
-      \midrule
-      Raw returns (2000--18) & 1.55 \\
-      Standardized $z_t$ (2000--18) & 1.25 $[1.21,1.29]$ \\
-      Standardized $z_t$ (final test) & 1.25 \\
-      Measured $\hat\varphi_t$ mixture (2010--17) & 1.25 \\
-      Indirect inf., $\hat\varphi_t$ spread & 1.32 $[1.31,1.35]$ \\
-      Indirect inf., $z_t$ tail & 1.33 $[1.27,1.40]$ \\
-      \bottomrule
-    \end{tabular}
-  \end{minipage}
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    Model & Test 1 & Final test \\
+    \midrule
+    PDV & 0.860 & 0.827 \\
+    GJR-GARCH & 0.703 (0.064) & 0.752 (0.033) \\
+    GARCH(1,1) & 0.685 (0.026) & 0.622 (0.048) \\
+    EWMA & 0.655 (0.009) & 0.569 (0.013) \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-The fitted coefficients carry the expected signs and are close to those of Guyon and Lekeufack: losses and recent activity both raise the volatility ($\gamma_1=-0.092$, $\gamma_2=0.845$), and about half of the weight of the activity kernel lies on returns older than a month. With these seven numbers frozen, $\sigma_t$ computed from returns alone tracks the VIX through the final test set (Figure~\ref{fig:vix}) and explains 83\,\% of its variance, compared with 62\,\% for GARCH(1,1); the advantage over every benchmark holds on both test sets (Table~\ref{tab:vix}, left). It is the memory that makes the difference. In Eq.~\eqref{eq:garch} a shock fades geometrically at a single rate, whereas the power-law kernels superpose many rates---a property shared with the long-memory relaxation of complex systems---so that a crash is remembered for months while today's move still counts fully. A falsification test confirms that $\sigma_t$ responds to the past rather than merely following a slow common trend: fitted to the time-reversed series, the same model explains nothing.
+The fitted coefficients carry the expected signs and are close to those of Guyon and Lekeufack: losses and recent activity both raise the volatility ($\gamma_1=-0.092$, $\gamma_2=0.845$), and about half of the weight of the activity kernel lies on returns older than a month. With these seven numbers frozen, $\sigma_t$ computed from returns alone tracks the VIX through the final test set (Figure~\ref{fig:vix}) and explains 83\,\% of its variance, compared with 62\,\% for GARCH(1,1); the advantage over every benchmark holds on both test sets (Table~\ref{tab:vix}). It is the memory that makes the difference. In Eq.~\eqref{eq:garch} a shock fades geometrically at a single rate, whereas the power-law kernels superpose many rates---a property shared with the long-memory relaxation of complex systems---so that a crash is remembered for months while today's move still counts fully. A falsification test confirms that $\sigma_t$ responds to the past rather than merely following a slow common trend: fitted to the time-reversed series, the same model explains nothing.
 
 \begin{figure}[t]
   \centering

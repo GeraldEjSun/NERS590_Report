@@ -7,7 +7,26 @@ To separate the noise from the volatility, each daily return is divided by the v
 z_t=\frac{r_t}{\sigma_{t-1}\sqrt{\Delta}},\qquad \Delta=\frac{1}{252},
 \label{eq:z}
 \end{equation}
-and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Normalizing by $\sigma_{t-1}$ removes the calm and turbulent streaks but not the fat tails (Figure~\ref{fig:tails}): $q$ falls from 1.55 for raw returns to 1.25, so path memory accounts for about half of the excess tail, and the value is unchanged on the final test set (Table~\ref{tab:vix}, right). The extreme days of the final test set lie where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number passes the Kupiec test~\citep{kupiec1995}---daily returns need no jump term.
+and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Normalizing by $\sigma_{t-1}$ removes the calm and turbulent streaks but not the fat tails (Figure~\ref{fig:tails}): $q$ falls from 1.55 for raw returns to 1.25, so path memory accounts for about half of the excess tail, and the value is unchanged on the final test set (Table~\ref{tab:q}). The extreme days of the final test set lie where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number passes the Kupiec test~\citep{kupiec1995}---daily returns need no jump term.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Tail parameter $q$ of Eq.~\eqref{eq:qgauss} at each stage of the analysis}, with 95\,\% intervals where available. The mixture and the indirect-inference estimates use five-minute SPY data of 2010--2017.}
+  \label{tab:q}
+  \small
+  \begin{tabular}{@{}lc@{}}
+    \toprule
+    Series / method & $q$ \\
+    \midrule
+    Raw returns (2000--18) & 1.55 \\
+    Standardized $z_t$ (2000--18) & 1.25 $[1.21,1.29]$ \\
+    Standardized $z_t$ (final test) & 1.25 \\
+    Measured $\hat\varphi_t$ mixture (2010--17) & 1.25 \\
+    Indirect inf., $\hat\varphi_t$ spread & 1.32 $[1.31,1.35]$ \\
+    Indirect inf., $z_t$ tail & 1.33 $[1.27,1.40]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \begin{figure}[t]
   \centering
