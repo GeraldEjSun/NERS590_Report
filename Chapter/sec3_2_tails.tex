@@ -7,7 +7,7 @@ To separate the noise from the volatility, each daily return is divided by the v
 z_t=\frac{r_t}{\sigma_{t-1}\sqrt{\Delta}},\qquad \Delta=\frac{1}{252},
 \label{eq:z}
 \end{equation}
-and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Normalizing by $\sigma_{t-1}$ removes the calm and turbulent streaks but not the fat tails (Figure~\ref{fig:tails}): $q$ falls from 1.55 for raw returns to 1.25, so path memory accounts for about half of the excess tail, and the value is unchanged on the final test set (Table~\ref{tab:vix}, Panel B). The extreme days of the final test set lie where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number passes the Kupiec test~\citep{kupiec1995}---daily returns need no jump term.
+and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Normalizing by $\sigma_{t-1}$ removes the calm and turbulent streaks but not the fat tails (Figure~\ref{fig:tails}): $q$ falls from 1.55 for raw returns to 1.25, so path memory accounts for about half of the excess tail, and the value is unchanged on the final test set (Table~\ref{tab:vix}, right). The extreme days of the final test set lie where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number passes the Kupiec test~\citep{kupiec1995}---daily returns need no jump term.
 
 \begin{figure}[t]
   \centering
