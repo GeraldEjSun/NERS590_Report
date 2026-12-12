@@ -4,6 +4,7 @@ LaTeX source and figures of the final report: path-dependent volatility with a f
 
 | File | Content |
 |---|---|
+| `PDVq_Final_Report.pdf` | compiled final report (from `main.tex`) |
 | `main.tex` | final report (report class, 16 pages): Introduction, Methods, Results and Discussion, Conclusion; chapters from `Chapter/` |
 | `main_long.tex` | long version (19 pages); chapters from `Chapter_long/` |
 | `Chapter/` | `abstract`, `ch1_introduction`, `ch2_methods`, `ch3_results`, `ch4_conclusion`, `bibliography` |
