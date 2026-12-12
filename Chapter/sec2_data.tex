@@ -1,0 +1,27 @@
+%==============================================================================
+% Section 2: Data and test design
+%==============================================================================
+\section{Data and test design}
+\label{sec:data}
+
+All data come from Wharton Research Data Services (WRDS) and are listed in Table~\ref{tab:data}. Daily returns are computed from the closing values of the index. The option sample keeps standard monthly contracts that are out of the money, with 7 to 180 days to expiry and strikes between 0.8 and 1.2 times the forward price, which leaves 2.84 million quotes over 2000--2025. The forward price of each expiry is obtained from put--call parity and the implied volatility of every quote from the Black-76 formula.
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Data used in this work.} All tables are accessed through WRDS.}
+  \label{tab:data}
+  \begin{tabular}{@{}L{3.6cm}L{4.0cm}L{2.3cm}L{4.6cm}@{}}
+    \toprule
+    Data & WRDS table & Period & Use \\
+    \midrule
+    S\&P~500 index closes & OptionMetrics \texttt{secprd} & 1996--2025 & returns, path variables $R_1,R_2$ \\
+    VIX closes & CBOE \texttt{cboe} & 2000--2025 & target of the volatility fit \\
+    SPY trades & TAQ \texttt{ctm} (5-min bins) & 2010--2020 & realized variance, temperature \\
+    SPX option quotes & OptionMetrics \texttt{opprcd} & 2000--2025 & implied volatilities \\
+    Zero curve, dividend yield & OptionMetrics \texttt{zerocd}, \texttt{idxdvd} & 2000--2025 & discounting, drift under pricing \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Following Guyon and Lekeufack, all parameters are fitted on 2000--2018. Test set~1 runs from January 2019 to May 2022 and includes the Covid crash. Test set~2 runs from May 16, 2022 to August 29, 2025 (826 trading days); it was opened once at the end of the project with every parameter and setting frozen, and is called the final test set below. Analyses that need five-minute data use 2010--2017 for fitting. The pass criteria of each experiment were written before it was run, and changes made afterwards are reported as post hoc. Confidence intervals come from a block bootstrap with 252-day blocks, and forecasts are compared with the Diebold--Mariano (DM) test~\citep{diebold1995}.
+

@@ -1,8 +1,8 @@
 %==============================================================================
-%  NERS 590 final report (report style, same layout as the prelim report)
+%  NERS 590 final report
 %  Compile on Overleaf with pdfLaTeX (run twice); the bibliography is inline.
 %==============================================================================
-\documentclass[11pt,letterpaper,oneside]{report}
+\documentclass[11pt,letterpaper]{article}
 
 %------------------------------- Packages -------------------------------------
 \usepackage[utf8]{inputenc}
@@ -27,63 +27,41 @@
 \newcommand{\dd}{\mathrm{d}}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
-%------------------------- Caption style --------------------------------------
-% "Figure 3.1: Bold title. Normal description..."
+% "Figure 3: Bold title. Normal description..."
 \captionsetup{font=normalsize, labelfont=rm, justification=justified}
-
-%---------------------- Chapter heading style ---------------------------------
-\titleformat{\chapter}[display]
-  {\centering\normalfont\huge\bfseries}
-  {\MakeUppercase{\chaptertitlename}\ \thechapter}
-  {0pt}
-  {\huge}
-\titlespacing*{\chapter}{0pt}{0pt}{20pt}
-\titleformat{name=\chapter,numberless}[display]
-  {\centering\normalfont\huge\bfseries}{}{0pt}{\huge}
-\titlespacing*{name=\chapter,numberless}{0pt}{0pt}{20pt}
 \titleformat{\section}{\normalfont\Large\bfseries}{\thesection}{1em}{}
 \titleformat{\subsection}{\normalfont\large\bfseries}{\thesubsection}{1em}{}
 \titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
 \titlespacing*{\paragraph}{0pt}{1.5ex plus .5ex}{0.6em}
-\setcounter{secnumdepth}{2}
-\renewcommand{\bibname}{Bibliography}
+\numberwithin{equation}{section}
 
-%--------------------------- Title page info ----------------------------------
-\newcommand{\reporttitle}{Path-Dependent Volatility with $q$-Gaussian Noise (PDV-$q$):\\[4pt] Black--Scholes with a Fluctuating Temperature}
-\newcommand{\authorname}{Yijie Sun}
+%------------------------------ Title -----------------------------------------
+\title{\bfseries Path-Dependent Volatility with $q$-Gaussian Noise (PDV-$q$):\\[2pt]
+Black--Scholes with a Fluctuating Temperature}
+\author{Yijie Sun\\[2pt] \normalsize NERS 590: Stochastic Dynamics of Complex Systems, University of Michigan}
+\date{December 2026}
 
 %==============================================================================
 \begin{document}
+\maketitle
 
-\begin{titlepage}
-  \centering
-  \vspace*{2cm}
-  {\LARGE\bfseries \reporttitle \par}
-  \vspace{1.2cm}
-  {\large by \par}
-  \vspace{0.6cm}
-  {\Large \authorname \par}
-  \vspace{2.5cm}
-  {\Large\bfseries Final Report \par}
-  \vspace{0.6cm}
-  {\large NERS 590: Stochastic Dynamics of Complex Systems \par}
-  \vspace{0.3cm}
-  {\large University of Michigan, Ann Arbor \par}
-  \vfill
-  {\large December 2026 \par}
-  \vspace*{1.5cm}
-\end{titlepage}
-
-\setcounter{page}{1}
 \input{Chapter/abstract}
 
-\input{Chapter/ch1_introduction}
+\input{Chapter/sec1_introduction}
 
-\input{Chapter/ch2_methods}
+\input{Chapter/sec2_data}
 
-\input{Chapter/ch3_results}
+\input{Chapter/sec3_experiments}
 
-\input{Chapter/ch4_conclusion}
+\input{Chapter/sec3_1_vix}
+
+\input{Chapter/sec3_2_tails}
+
+\input{Chapter/sec3_3_pricing}
+
+\input{Chapter/sec3_4_hedging}
+
+\input{Chapter/sec4_conclusion}
 
 \input{Chapter/bibliography}
 

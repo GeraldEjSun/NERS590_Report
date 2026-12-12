@@ -1,0 +1,79 @@
+%------------------------------------------------------------------------------
+\subsection{Pricing an option via 50k Monte Carlo paths}
+\label{sec:pricing}
+
+\paragraph{Method} Options are priced by simulating Eq.~\eqref{eq:model} under the risk-neutral measure, with the drift $c$ replaced by the interest rate minus the dividend yield. For pricing, $\sigma_t$ has the form of Eq.~\eqref{eq:pdv} but is fitted to the realized volatility of five-minute data with two exponential kernels for each $R_k$, so that a simulated day updates the path variables in one step; the risk premium contained in the VIX is left to the level shift $\Delta\sigma$ below. Each path is driven by the instantaneous volatility
+\begin{equation}
+\sigma_{\rm option}(t)=\frac{\sigma_t+\Delta\sigma}{\sqrt{\varphi_t}} .
+\label{eq:sigopt}
+\end{equation}
+The options of one day are priced in four steps.
+\begin{enumerate}
+\item \textbf{Simulate 50{,}000 paths.} Starting from the day's state $(R_1,R_2)$, 25{,}000 antithetic pairs of paths of the normalized forward $X=F_t/F_0$ are simulated to the last expiry. Each trading day is divided into six sub-steps that carry the measured intraday variance profile (the first includes the overnight share). At every sub-step $\varphi_t$ is updated and $\ln X$ moves by $-v/2+\sqrt{v}\,Z$ with $v=(\sigma_t+\Delta\sigma)^2\Delta\,w_k/\varphi_t$, where $w_k$ is the variance share of the sub-step and $Z$ a standard normal number. At each simulated close the day's return updates $R_1$ and $R_2$, so a simulated drop raises the next day's volatility.
+\item \textbf{Distribution at expiry.} The values $X_T=F_T/F_0$ of all paths at each expiry form the model distribution; its mean is exactly one.
+\item \textbf{Average and discount.} A put with strike $K$ and discount factor $D$ is worth
+\begin{equation}
+P=D\,F_0\,\mathbb{E}\big[\max(k-X_T,0)\big],\qquad k=K/F_0,
+\end{equation}
+and calls are priced in the same way. Because $\mathbb{E}[X_T]=1$ is known exactly, $X_T$ serves as a control variate that removes most of the sampling noise. The same paths price all strikes and expiries of the day.
+\item \textbf{Invert Black-76.} The price is converted to an implied volatility by solving the Black-76 formula for $\sigma$, and compared with the market's implied volatility.
+\end{enumerate}
+The quality of a model on one day is its root-mean-square implied-volatility error over all quotes of the day,
+\begin{equation}
+\mathrm{IVRMSE}=\Big[\frac{1}{N}\sum_{i=1}^{N}\big(\sigma_i^{\rm model}-\sigma_i^{\rm market}\big)^2\Big]^{1/2},
+\end{equation}
+in volatility points (1 point = 1\,\% of implied volatility).
+
+Two parameters are tuned to each day's option prices: the level shift $\Delta\sigma$ of Eq.~\eqref{eq:sigopt} and the tail spread $\nu$, which scales the variance of the temperature, $\mathrm{Var}[\ln(1/\varphi_t)]=(0.73+0.15)\,\nu$, so that $\nu=1$ is the value measured from five-minute data. They minimize the day's IVRMSE with the Nelder--Mead method, starting from $(\Delta\sigma,\nu)=(0.03,1)$; every trial re-runs the Monte Carlo with the same random numbers (10{,}000 pairs), so the error surface is smooth. In protocol P1 the models are calibrated on the first Wednesday of each month (40 days and 51{,}373 quotes in the final test set). In protocol P0 no option price is used at all ($\Delta\sigma=0$, $\nu=1$), on every Wednesday (169 days and 207{,}990 quotes). The main benchmark is the Heston model~\citep{heston1993}, whose five parameters (initial variance, mean-reversion rate, long-run variance, volatility of volatility and correlation) are fitted to the same quotes and priced with the COS method~\citep{fang2008}; BS with one volatility per day is the baseline.
+
+\paragraph{Result for one option} Table~\ref{tab:example} follows one option through the four steps: a put on October 5, 2022 (final test set, VIX 28.6\,\%) with strike 3425 and 16 calendar days (11 trading days) to expiry. On that day the path state gives a starting volatility of 23.6\,\%, and the calibrated parameters are $\Delta\sigma=0.0016$ and $\nu=1.48$. The simulated distribution of $X_T$ has a long left tail, because a simulated drop raises the next day's $\sigma_t$; its 1\,\% and 99\,\% quantiles lie 17\,\% below and 11\,\% above the forward. The strike lies 9.5\,\% below the forward, and 5.1\,\% of the paths end below it. The average discounted payoff is 9.25 with a sampling error of 0.28; the control variate moves it to 9.27 and lowers the error to 0.23. Black-76 converts 9.27 into an implied volatility of 34.1\,\%, against 33.4\,\% in the market. Over all options, the Monte Carlo error of the implied volatility is about 0.07 volatility points, much smaller than the differences between models.
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{One option through the Monte Carlo steps.} Put with strike 3425 on October 5, 2022, expiring after 11 trading days; 50{,}000 simulated paths.}
+  \label{tab:example}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Step & Quantity & Value \\
+    \midrule
+    Start & volatility from the path, $\sigma_t+\Delta\sigma$ & 23.6\,\% \\
+    1. Simulate paths & calibrated $\Delta\sigma$, $\nu$ & 0.0016, 1.48 \\
+    2. Distribution at expiry & mean, standard deviation of $X_T$ & 1.000, 0.056 \\
+     & strike $k=K/F_0$; share of paths below it & 0.905; 5.1\,\% \\
+    3. Average and discount & price, plain average (s.e.) & 9.25 (0.28) \\
+     & price with control variate (s.e.) & 9.27 (0.23) \\
+    4. Invert Black-76 & model implied volatility & 34.1\,\% \\
+     & market implied volatility & 33.4\,\% \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Result for the smile} The shape of the model smile comes from the past returns, and the two calibrated parameters have distinct roles. Changing $\Delta\sigma$ by $\pm0.03$ moves the whole smile of October 5, 2022 up or down by about 4 volatility points, while raising $\nu$ from 1 to 3 lifts both wings, the left from 44.7\,\% to 48.6\,\% and the right from 22.2\,\% to 27.4\,\%, while the middle of the smile drops by only one point. Calibrated on that day, PDV-$q$ follows the steep short-dated skew of the market (Figure~\ref{fig:smile}). Its error over all 1284 options of the day is 0.36 volatility points, against 0.71 for Heston, which cannot bend enough at short maturities, and 5.37 for BS with one flat volatility.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{sfig3_smile_final_test.png}
+  \caption{\textbf{Implied-volatility smile on October 5, 2022 at 16 days to expiry.} Market (dots), PDV-$q$ with two parameters calibrated that day (blue), Heston with five (green), and BS with one flat volatility (orange). The horizontal axis is the log-moneyness $\ln(K/F)$; crash protection lies on the left.}
+  \label{fig:smile}
+\end{figure}
+
+\paragraph{Result on the final test set} Table~\ref{tab:options} summarizes the final test set. Calibrated on the 40 days of protocol P1, PDV-$q$ with two parameters and Heston with five are tied (1.31 against 1.30 volatility points, $p=0.93$); on the following day, with the same parameters, the errors are 1.55 and 1.38 ($p=0.13$). Without any option data (protocol P0), PDV-$q$ prices the options of 169 Wednesdays to 2.25 points, against 8.97 for BS with the volatility forecast from the same returns, and most of its remaining error is a level shift of about $-1.5$ points, the variance risk premium that $\Delta\sigma$ absorbs when it is calibrated. PDV-$q$ also beats the model without the temperature ($\varphi_t=1$) in every protocol, so $\varphi_t$ supplies the curvature of the smile. The calibrated $\nu$ has a median of 2.8: options price about twice the dispersion of the temperature seen in the time series.
+
+\begin{table}[htbp]
+  \centering
+  \caption{\textbf{Option pricing errors on the final test set.} Mean daily IVRMSE in volatility points; the number of parameters calibrated per day is in brackets. P1: calibrated on the first Wednesday of each month (40 days); P0: no option data, every Wednesday (169 days).}
+  \label{tab:options}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Model & P1, same day & P1, next day & P0, no option data \\
+    \midrule
+    PDV-$q$ (2) & 1.31 & 1.55 & 2.25 \\
+    Heston (5) & 1.30 & 1.38 & -- \\
+    PDV, $\varphi_t=1$ (1) & 2.87 & 3.12 & 2.59 \\
+    BS (1) & 6.32 & 6.47 & 8.97 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The advantage of PDV-$q$ lies at short maturities. The at-the-money skew decays with maturity $\tau$ as a power law; on the final test set its exponent is $-0.21$ in the market and $-0.24$ for PDV-$q$, because the power-law kernels act on all time scales at once, while the single mean-reversion rate of Heston gives $-0.37$, a skew that flattens too fast. The jump variant of Eq.~\eqref{eq:model}, added after the main tests, has five parameters per day like Heston; it removes the underpricing of short-dated deep out-of-the-money puts and lowers the calibrated error to 1.02 against 1.30 for Heston ($p=0.02$). Its jumps are rare and negative, about $-3$\,\% once a year, and act as a crash premium.
+

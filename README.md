@@ -5,9 +5,9 @@ LaTeX source and figures of the final report: path-dependent volatility with a f
 | File | Content |
 |---|---|
 | `PDVq_Final_Report.pdf` | compiled final report (from `main.tex`) |
-| `main.tex` | final report (report class, 16 pages): Introduction, Methods, Results and Discussion, Conclusion; chapters from `Chapter/` |
+| `main.tex` | final report (12 pages): 1 Introduction (why Black-Scholes fails; the PDV-q terms), 2 Data and test design, 3 Experiments (3.1 VIX vs GARCH, 3.2 origin of the fat tails, 3.3 Monte Carlo option pricing, 3.4 hedging), 4 Conclusion |
 | `main_long.tex` | long version (19 pages); chapters from `Chapter_long/` |
-| `Chapter/` | `abstract`, `ch1_introduction`, `ch2_methods`, `ch3_results`, `ch4_conclusion`, `bibliography` |
+| `Chapter/` | `abstract`, `sec1_introduction`, `sec2_data`, `sec3_experiments`, `sec3_1_vix`, `sec3_2_tails`, `sec3_3_pricing`, `sec3_4_hedging`, `sec4_conclusion`, `bibliography` |
 | `Chapter_long/` | sections of the older long version |
 | `Figures/` | `sfig1-4`: the four figures of `main.tex`; `fig01-23`: figures of the long version |
 
