@@ -4,7 +4,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Black--Scholes fails on S\&P~500 data because volatility clusters, returns have fat tails and crash protection costs more. This work added two terms to geometric Brownian motion, a volatility computed from the past path of returns and an inverse temperature that fluctuates from day to day, and tested the resulting model, PDV-$q$, in four experiments on 25 years of data with a final test set that was opened only once.
+Black--Scholes fails on S\&P~500 data because volatility comes in calm and turbulent streaks, returns have fat tails and crash protection costs more. This work added two terms to geometric Brownian motion, a volatility computed from the past path of returns and an inverse temperature that fluctuates from day to day, and tested the resulting model, PDV-$q$, in four experiments on 25 years of data with a final test set that was opened only once.
 
 In the first experiment, seven numbers fitted on 2000--2018 explain 83\,\% of the variance of the VIX on the final test set, against 62\,\% for GARCH(1,1) and 75\,\% for GJR-GARCH. The long memory of the power-law kernels is the reason; the misses are news that the option market prices before the index moves.
 
