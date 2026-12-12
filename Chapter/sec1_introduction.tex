@@ -25,10 +25,10 @@ where $W_t$ is a Wiener process~\citep{notes}. Hedging an option on such a stock
 
 This work replaces the constant $\sigma$ and the Gaussian shock of Eq.~\eqref{eq:gbm} by two new terms and adds an optional third:
 \begin{equation}
-\frac{\dd S_t}{S_{t^-}}=c\,\dd t+\underbrace{\sigma_t}_{\text{past-path memory}}\,\underbrace{\varphi_t^{-1/2}}_{\text{temperature}}\,\dd W_t+\underbrace{\big[(J-1)\,\dd N_t-\lambda k\,\dd t\big]}_{\text{optional jumps}} .
+\frac{\dd S_t}{S_{t^-}}=c\,\dd t+\sigma_t\,\varphi_t^{-1/2}\,\dd W_t+\big[(J-1)\,\dd N_t-\lambda k\,\dd t\big] .
 \label{eq:model}
 \end{equation}
-Each term addresses one of the failures above.
+Here $c$ is the drift, $\sigma_t$ is a volatility computed from the past path of returns (the past-path memory), $\varphi_t$ is a fluctuating inverse temperature that sets the size of the shocks within each day, and the bracket is an optional jump term, in which $N_t$ counts the jumps, $J$ is the relative jump size, and $\lambda k\,\dd t$ compensates the mean jump so that the drift is unchanged. Each term addresses one of the failures above.
 
 \paragraph{Path-dependent volatility $\sigma_t$, for volatility clustering} Following Guyon and Lekeufack~\citep{guyon2023}, the volatility is not a constant but a function of the past path of returns,
 \begin{equation}
