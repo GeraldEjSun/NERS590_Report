@@ -2,7 +2,7 @@
 \subsection{Predicting VIX from past returns and benchmarking against GARCH}
 \label{sec:vix}
 
-The seven parameters of Eq.~\eqref{eq:pdv} are fitted by nonlinear least squares, minimizing $\sum_t(\sigma_t-\mathrm{VIX}_t)^2$ over the 4779 trading days of 2000--2018. The fit is judged out of sample by the fraction of the variance of the VIX that $\sigma_t$ explains,
+If volatility is mostly a function of the past path, the VIX---the market's own volatility forecast---should be predictable from returns alone. The seven parameters of Eq.~\eqref{eq:pdv} are therefore fitted by nonlinear least squares to the VIX over 2000--2018, and the out-of-sample fit is measured by the fraction of the variance of the VIX that $\sigma_t$ explains,
 \begin{equation}
 R^2=1-\frac{\sum_t(\mathrm{VIX}_t-\sigma_t)^2}{\sum_t(\mathrm{VIX}_t-\overline{\mathrm{VIX}})^2}.
 \end{equation}
@@ -11,18 +11,44 @@ The benchmark is GARCH(1,1)~\citep{bollerslev1986}, in which today's variance is
 \sigma_t^2=\omega+\alpha\,r_{t-1}^2+\beta\,\sigma_{t-1}^2 ,
 \label{eq:garch}
 \end{equation}
-together with its asymmetric version GJR-GARCH~\citep{gjr1993} and an exponentially weighted moving average (EWMA). They are estimated on the daily returns of the training period, forecast the average volatility of the next 21 trading days, and are mapped to the VIX by a linear fit on 2000--2018, which gives them the same chance as PDV to match the level of the VIX.
+together with its asymmetric version GJR-GARCH~\citep{gjr1993} and an exponentially weighted moving average (EWMA). All three are estimated on the same training returns, forecast the average volatility of the next 21 trading days, and are mapped to the level of the VIX by a linear fit on 2000--2018.
 
-The fitted coefficients have the expected signs and are close to those of Guyon and Lekeufack: losses and recent activity both raise the volatility ($\gamma_1=-0.092$, $\gamma_2=0.845$), and the activity kernel has a long memory, with about half of its weight on returns older than one month.
-
-With these seven numbers frozen, $\sigma_t$ computed from past S\&P~500 returns alone follows the VIX through the final test set (Figure~\ref{fig:vix}) and explains 83\,\% of its variance, against 62\,\% for GARCH(1,1). The difference is significant (Diebold--Mariano $p=0.048$), and PDV also beats the asymmetric GJR version and the EWMA average; on test set~1 it explains 86\,\%, as Guyon and Lekeufack found. Both path variables are needed, and the direction of time matters: fitted to the time-reversed series the model explains nothing, so $\sigma_t$ really responds to past returns rather than following a slow common trend.
-
-\begin{figure}[htbp]
+\begin{table}[t]
   \centering
-  \includegraphics[width=0.85\textwidth]{sfig1_vix_final_test.png}
-  \caption{\textbf{The VIX predicted from past returns on the final test set.} The VIX (black) and $\sigma_t$ of Eq.~\eqref{eq:pdv} computed from past S\&P~500 returns only (blue), from May 2022 to August 2025, with all seven parameters fitted on 2000--2018.}
+  \caption{\textbf{Out-of-sample VIX prediction and tail parameter.} Panel A: fraction of the variance of the VIX explained ($R^2$), with the Diebold--Mariano $p$-value of PDV against each benchmark (squared error). Panel B: $q$ of Eq.~\eqref{eq:qgauss} at each stage of the analysis of Section~\ref{sec:tails}, with 95\,\% intervals where available.}
+  \label{tab:vix}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \multicolumn{5}{@{}l}{\emph{Panel A: VIX variance explained, $R^2$ (DM $p$ against PDV)}} \\
+    Model & \multicolumn{2}{c}{Test set~1 (2019--2022)} & \multicolumn{2}{c}{Final test set (2022--2025)} \\
+    \midrule
+    PDV, Eq.~\eqref{eq:pdv} (7 parameters) & 0.860 & -- & 0.827 & -- \\
+    GJR-GARCH & 0.703 & ($p=0.064$) & 0.752 & ($p=0.033$) \\
+    GARCH(1,1), Eq.~\eqref{eq:garch} & 0.685 & ($p=0.026$) & 0.622 & ($p=0.048$) \\
+    EWMA & 0.655 & ($p=0.009$) & 0.569 & ($p=0.013$) \\
+    \midrule
+    \multicolumn{5}{@{}l}{\emph{Panel B: tail parameter $q$}} \\
+    Quantity & \multicolumn{2}{c}{Data} & \multicolumn{2}{c}{$q$} \\
+    \midrule
+    Raw daily returns & \multicolumn{2}{c}{2000--2018} & \multicolumn{2}{c}{1.55} \\
+    Standardized returns $z_t$ & \multicolumn{2}{c}{2000--2018} & \multicolumn{2}{c}{1.25 $[1.21,1.29]$} \\
+    Standardized returns $z_t$ & \multicolumn{2}{c}{final test set} & \multicolumn{2}{c}{1.25} \\
+    Mixture over measured $\hat\varphi_t$ & \multicolumn{2}{c}{2010--2017} & \multicolumn{2}{c}{1.25 (best fit)} \\
+    Spread of $\hat\varphi_t$, noise-corrected & \multicolumn{2}{c}{2010--2017} & \multicolumn{2}{c}{1.32 $[1.31,1.35]$} \\
+    Tail of $z_t$, noise-corrected & \multicolumn{2}{c}{2010--2017} & \multicolumn{2}{c}{1.33 $[1.27,1.40]$} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The fitted coefficients carry the expected signs and are close to those of Guyon and Lekeufack: losses and recent activity both raise the volatility ($\gamma_1=-0.092$, $\gamma_2=0.845$), and about half of the weight of the activity kernel lies on returns older than a month. With these seven numbers frozen, $\sigma_t$ computed from returns alone tracks the VIX through the final test set (Figure~\ref{fig:vix}) and explains 83\,\% of its variance, compared with 62\,\% for GARCH(1,1); the advantage over every benchmark holds on both test sets (Table~\ref{tab:vix}, Panel A). It is the memory that makes the difference. In Eq.~\eqref{eq:garch} a shock fades geometrically at a single rate, whereas the power-law kernels superpose many rates---a property shared with the long-memory relaxation of complex systems---so that a crash is remembered for months while today's move still counts fully. A falsification test confirms that $\sigma_t$ responds to the past rather than merely following a slow common trend: fitted to the time-reversed series, the same model explains nothing.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.82\textwidth]{sfig1_vix_final_test.png}
+  \caption{\textbf{The VIX predicted from past returns on the final test set.} The VIX (black) and $\sigma_t$ of Eq.~\eqref{eq:pdv} computed from past S\&P~500 returns only (blue), May 2022--August 2025, with all seven parameters fitted on 2000--2018.}
   \label{fig:vix}
 \end{figure}
 
-The advantage over GARCH comes from the memory. In Eq.~\eqref{eq:garch} the effect of a return decays geometrically with one rate, whereas the power-law kernels of Eq.~\eqref{eq:pdv} keep a large shock in memory for months while still reacting within days. The largest misses of $\sigma_t$ are spikes in which the VIX rose before prices fell, such as August~2024 and the first days of the April~2025 tariff shock: a function of the past path cannot anticipate news that the option market prices before the index moves.
+The remaining misses are informative. The largest are spikes in which the VIX rose before the index fell, as in August~2024 and in the first days of the April~2025 tariff shock. A functional of past returns cannot anticipate news that the option market prices before it reaches the index; this is the structural limit of a purely endogenous volatility.
 

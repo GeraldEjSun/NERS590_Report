@@ -2,20 +2,18 @@
 \subsection{Hedging}
 \label{sec:hedging}
 
-To test the deltas, every Wednesday four options with about 30 days to expiry, two puts and two calls, are bought and hedged daily with the forward for 21 trading days, including a small trading cost, and the squared hedging error is recorded. The delta of PDV-$q$ includes the change of the path state with the spot,
+Pricing tests a model on a static cross-section of options; hedging tests how the model's smile moves when the market moves. Every Wednesday four options with about 30 days to expiry, two puts and two calls, are bought and hedged daily with the forward for 21 trading days, including a small trading cost, and the squared hedging error is recorded. The PDV-$q$ delta includes the response of the path state to the spot,
 \begin{equation}
 \Delta^{\text{PDV-}q}=\frac{\partial V}{\partial F}+\sum_{k=1,2}\frac{\partial V}{\partial R_k}\,\frac{\partial R_k}{\partial F},
 \end{equation}
-computed by bumping the spot with common random numbers. It is compared with the BS delta at the option's own implied volatility and with the empirical minimum-variance delta of Hull and White~\citep{hull2017}, whose coefficients are fitted on 2000--2018.
+computed by bumping the spot with common random numbers, and is compared with the BS delta at the option's own implied volatility and with the empirical minimum-variance delta of Hull and White~\citep{hull2017}, fitted on 2000--2018.
 
-A model that prices options well does not necessarily hedge them well. In every period the PDV-$q$ delta leaves a larger hedging error than the plain BS delta (1.23 times as large on the final test set), while the empirical Hull--White delta is the best everywhere and significantly better than PDV-$q$ on the final test set.
+The model that priced the smile so well fails this test. In every period the PDV-$q$ delta leaves a larger hedging error than the plain BS delta---1.23 times as large on the final test set---while the Hull--White delta is the best everywhere and significantly better than PDV-$q$ on the final test set. Figure~\ref{fig:delta} locates the failure. Both methods lower the BS delta, since a falling market raises the volatility, but the PDV-$q$ correction is about twice the empirical one. Because $\sigma_t$ is a deterministic functional of past returns, a move of the spot shifts the entire smile by the amount that the leverage coefficient $\gamma_1$, estimated from the time series, dictates. This is the classic pathology of complete models of the local-volatility type~\citep{hagan2002}: the static skew is right, but its dynamics are wrong---the smile overreacts to the spot. Shrinking the correction, by a factor fitted after the main tests, helps but still falls behind Hull--White, so the defect lies in the model's structure rather than its parameters.
 
-Figure~\ref{fig:delta} shows the reason. Both methods lower the BS delta, because a falling market raises the volatility, but the correction of PDV-$q$ is about twice as large. In PDV-$q$ the volatility is a fixed function of the path, so a move of the spot moves the whole smile by the amount that the leverage coefficient $\gamma_1$, estimated from the time series, dictates. This is the known weakness of complete models of the local-volatility type~\citep{hagan2002}: the model gets the static skew right (Section~\ref{sec:pricing}) but moves it too much with the spot. Shrinking the correction to about a third, a factor fitted after the main tests, helps but still falls behind Hull--White.
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.66\textwidth]{sfig4_delta_correction.png}
-  \caption{\textbf{Correction to the BS delta: PDV-$q$ against the market.} Each dot is one option on one day in 2000--2022; the horizontal axis is the empirical Hull--White correction and the vertical axis the correction implied by PDV-$q$. The binned means follow the line of slope two, not the line of equality.}
+  \includegraphics[width=0.62\textwidth]{sfig4_delta_correction.png}
+  \caption{\textbf{Correction to the BS delta: PDV-$q$ against the market.} Each dot is one option on one day in 2000--2022; horizontal axis: empirical Hull--White correction, vertical axis: correction implied by PDV-$q$. The binned means follow the line of slope two, not the line of equality.}
   \label{fig:delta}
 \end{figure}
 

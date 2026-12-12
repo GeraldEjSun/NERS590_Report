@@ -2,28 +2,26 @@
 \subsection{The origin of the fat tails}
 \label{sec:tails}
 
-To isolate the noise, each daily return is divided by the volatility predicted the day before,
+To separate the noise from the volatility, each daily return is divided by the volatility predicted the day before,
 \begin{equation}
 z_t=\frac{r_t}{\sigma_{t-1}\sqrt{\Delta}},\qquad \Delta=\frac{1}{252},
 \label{eq:z}
 \end{equation}
-and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Five-minute SPY data then test the superstatistical mechanism in three steps. First, if the temperature changes slowly, returns within one day should be Gaussian: the intraday return of each day divided by its realized volatility should have no excess kurtosis, which is compared with the range obtained from simulated Gaussian data with the same intraday variance profile. Second, the inverse temperature of each day is measured as the ratio of the predicted to the realized variance,
-\begin{equation}
-\hat\varphi_t=\frac{(1-s_{\rm on})\,\sigma_{t-1}^2\,\Delta}{\mathrm{RV}_t},\qquad \mathrm{RV}_t=\sum_{j=1}^{78}r_{t,j}^2,
-\label{eq:phihat}
-\end{equation}
-where $r_{t,j}$ are the 78 five-minute returns of the trading session and $s_{\rm on}=0.403$ is the share of the daily variance that falls overnight, and a mixture of Gaussians with variances proportional to $1/\hat\varphi_t$, one for each measured day and scaled to the variance of $z_t$, is compared with the fitted $q$-Gaussian. Third, because $\mathrm{RV}_t$ is itself noisy, the superstatistical $n$ of Eq.~\eqref{eq:qgauss} is estimated by indirect inference~\citep{gourieroux1993}: simulated data with a known $n$ and the measured intraday profile are analyzed exactly like the real data, and $n$ is chosen so that the simulated statistics match the observed ones, once from the spread and autocorrelation of $\hat\varphi_t$ and once from the tail of $z_t$.
+and $q$ and $\beta$ of Eq.~\eqref{eq:qgauss} are estimated by maximum likelihood on 2000--2018. Normalizing by $\sigma_{t-1}$ removes the calm and turbulent streaks but not the fat tails (Figure~\ref{fig:tails}): $q$ falls from 1.55 for raw returns to 1.25, so path memory accounts for about half of the excess tail, and the value is unchanged on the final test set (Table~\ref{tab:vix}, Panel B). The extreme days of the final test set lie where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number passes the Kupiec test~\citep{kupiec1995}---daily returns need no jump term.
 
-Dividing returns by $\sigma_{t-1}$ removes the streaks of high and low volatility, but fat tails remain (Figure~\ref{fig:tails}). The fitted $q$ is 1.25, against 1.55 for raw returns, so the path-dependent volatility removes about half of the excess tail, and refitting on the final test set gives the same value. The extreme days of the final test set fall where the $q$-Gaussian fitted years earlier puts them, far outside the Gaussian, and their number matches it (Kupiec test~\citep{kupiec1995}), so daily returns need no jump term.
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.72\textwidth]{sfig2_tails_final_test.png}
+  \includegraphics[width=0.66\textwidth]{sfig2_tails_final_test.png}
   \caption{\textbf{Distribution of the standardized return on the final test set.} Dots: histogram of $z_t$ on the 826 days of the final test set. Blue: $q$-Gaussian fitted on 2000--2018. Orange: Gaussian of the same variance. Green: mixture of Gaussians over the inverse temperature measured from five-minute data in 2010--2017. On the logarithmic axis a Gaussian is a parabola.}
   \label{fig:tails}
 \end{figure}
 
-The five-minute data confirm where the tail comes from. Within one day returns are Gaussian: the intraday return divided by the day's realized volatility shows no more excess kurtosis than simulated Gaussian data do. From day to day the measured temperature $\hat\varphi_t$ varies strongly, and mixing Gaussians over the measured days of 2010--2017 gives the green curve of Figure~\ref{fig:tails}, which lies on the fitted $q$-Gaussian wherever there are data. Only far in the tail, rarer than one day in a thousand, is the mixture slightly fatter, because a few measured days are very hot. After correcting for the noise of $\mathrm{RV}_t$ by indirect inference, the spread of the temperature and the tail of the returns give the same superstatistical $q$ (1.32 and 1.33), two independent measurements of the same quantity.
+Superstatistics makes a sharper prediction than the shape alone: if the remaining tail comes from a slowly varying temperature, returns within a single day must be Gaussian, and the temperature itself must be measurable. Five-minute SPY data test both. Within each trading day, the intraday return divided by the day's realized volatility shows no more excess kurtosis than simulated Gaussian data with the same intraday variance profile---locally the market is Gaussian. Across days, the inverse temperature is measured as the ratio of predicted to realized variance,
+\begin{equation}
+\hat\varphi_t=\frac{(1-s_{\rm on})\,\sigma_{t-1}^2\,\Delta}{\mathrm{RV}_t},\qquad \mathrm{RV}_t=\sum_{j=1}^{78}r_{t,j}^2,
+\label{eq:phihat}
+\end{equation}
+where $r_{t,j}$ are the 78 five-minute returns of the session and $s_{\rm on}=0.40$ is the overnight share of the daily variance. Superposing one Gaussian of variance $\propto1/\hat\varphi_t$ for each measured day of 2010--2017 yields the green curve of Figure~\ref{fig:tails}, which lies on the fitted $q$-Gaussian wherever there are data: the tail of daily returns is reproduced by the measured day-to-day fluctuations of the temperature, with no parameter fitted to the tail. Because $\mathrm{RV}_t$ is itself a noisy estimate, the superstatistical $n$ of Eq.~\eqref{eq:qgauss} is finally estimated by indirect inference~\citep{gourieroux1993}---simulating data with known $n$ and analyzing them exactly like the real data---once from the spread and autocorrelation of $\hat\varphi_t$ and once from the tail of $z_t$. The two independent routes give $q=1.32$ and $q=1.33$.
 
-The measured temperature also fixes the form of $\varphi_t$ in the model: its distribution is closer to lognormal than to Gamma, and its correlation needs a fast factor that changes within the day and a slow one with a memory of about two days. One feature is not captured: losses have a heavier tail than gains, so the exact symmetric shape of Eq.~\eqref{eq:qgauss} is rejected even though the weight of the tails is right.
+The measured temperature also fixes the form of $\varphi_t$ in the model: its distribution is closer to lognormal than to the Gamma law of textbook superstatistics, which is why the mixture is slightly fatter than the $q$-Gaussian in the far tail, and its correlation requires a fast and a slow factor. One feature escapes the model: losses have a heavier tail than gains, so the symmetric shape of Eq.~\eqref{eq:qgauss} is rejected in detail even though the weight of the tails is right.
 

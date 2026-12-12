@@ -2,47 +2,33 @@
 \subsection{Pricing an option via 50k Monte Carlo paths}
 \label{sec:pricing}
 
-Options are priced by simulating Eq.~\eqref{eq:model} under the risk-neutral measure, with the drift $c$ replaced by the interest rate minus the dividend yield. For pricing, $\sigma_t$ has the form of Eq.~\eqref{eq:pdv} but is fitted to the realized volatility of five-minute data with two exponential kernels for each $R_k$, so that a simulated day updates the path variables in one step; the risk premium contained in the VIX is left to the level shift $\Delta\sigma$ below. Each path is driven by the instantaneous volatility
+For pricing, Eq.~\eqref{eq:model} is simulated under the risk-neutral measure, with the drift replaced by the interest rate minus the dividend yield. The volatility has the form of Eq.~\eqref{eq:pdv} but is fitted to five-minute realized volatility with two exponential kernels per $R_k$, so that one simulated day updates the path state in a single step; the risk premium contained in the VIX is left to a calibrated shift $\Delta\sigma$. Each path is thus driven by
 \begin{equation}
 \sigma_{\rm option}(t)=\frac{\sigma_t+\Delta\sigma}{\sqrt{\varphi_t}} .
 \label{eq:sigopt}
 \end{equation}
-The options of one day are priced in four steps.
-\begin{enumerate}
-\item \textbf{Simulate 50{,}000 paths.} Starting from the day's state $(R_1,R_2)$, 25{,}000 antithetic pairs of paths of the normalized forward $X=F_t/F_0$ are simulated to the last expiry. Each trading day is divided into six sub-steps that carry the measured intraday variance profile (the first includes the overnight share). At every sub-step $\varphi_t$ is updated and $\ln X$ moves by $-v/2+\sqrt{v}\,Z$ with $v=(\sigma_t+\Delta\sigma)^2\Delta\,w_k/\varphi_t$, where $w_k$ is the variance share of the sub-step and $Z$ a standard normal number. At each simulated close the day's return updates $R_1$ and $R_2$, so a simulated drop raises the next day's volatility.
-\item \textbf{Distribution at expiry.} The values $X_T=F_T/F_0$ of all paths at each expiry form the model distribution; its mean is exactly one.
-\item \textbf{Average and discount.} A put with strike $K$ and discount factor $D$ is worth
+Starting from the day's state $(R_1,R_2)$, the procedure (i) simulates 50{,}000 antithetic paths of the normalized forward $X=F_t/F_0$ in six sub-steps per trading day that follow the measured intraday variance profile, updating $\varphi_t$ at every sub-step and $R_1,R_2$ at every simulated close, so that a simulated drop raises the next day's volatility; (ii) collects the distribution of $X_T$ at each expiry, whose mean is exactly one; (iii) prices a put with strike $K$ and discount factor $D$ as
 \begin{equation}
 P=D\,F_0\,\mathbb{E}\big[\max(k-X_T,0)\big],\qquad k=K/F_0,
 \end{equation}
-and calls are priced in the same way. Because $\mathbb{E}[X_T]=1$ is known exactly, $X_T$ serves as a control variate that removes most of the sampling noise. The same paths price all strikes and expiries of the day.
-\item \textbf{Invert Black-76.} The price is converted to an implied volatility by solving the Black-76 formula for $\sigma$, and compared with the market's implied volatility.
-\end{enumerate}
-The quality of a model on one day is its root-mean-square implied-volatility error over all quotes of the day,
-\begin{equation}
-\mathrm{IVRMSE}=\Big[\frac{1}{N}\sum_{i=1}^{N}\big(\sigma_i^{\rm model}-\sigma_i^{\rm market}\big)^2\Big]^{1/2},
-\end{equation}
-in volatility points (1 point = 1\,\% of implied volatility).
+using $\mathbb{E}[X_T]=1$ as a control variate; and (iv) inverts the Black-76 formula for the implied volatility. Model quality on one day is the root-mean-square implied-volatility error over all its quotes, $\mathrm{IVRMSE}=[N^{-1}\sum_i(\sigma_i^{\rm model}-\sigma_i^{\rm market})^2]^{1/2}$, in volatility points.
 
-Two parameters are tuned to each day's option prices: the level shift $\Delta\sigma$ of Eq.~\eqref{eq:sigopt} and the tail spread $\nu$, which scales the variance of the temperature, $\mathrm{Var}[\ln(1/\varphi_t)]=(0.73+0.15)\,\nu$, so that $\nu=1$ is the value measured from five-minute data. They minimize the day's IVRMSE, and every trial re-runs the Monte Carlo with the same random numbers, so that the error surface is smooth. The models are calibrated on the first Wednesday of each month (40 days in the final test set); in a second protocol no option price is used at all ($\Delta\sigma=0$, $\nu=1$). The main benchmark is the Heston model~\citep{heston1993}, whose five parameters are fitted to the same quotes and priced with the COS method~\citep{fang2008}; BS with one volatility per day is the baseline.
+Only two parameters are tuned to each day's options: the level shift $\Delta\sigma$ and the tail spread $\nu$, which scales the variance of the temperature, $\mathrm{Var}[\ln(1/\varphi_t)]=(0.73+0.15)\,\nu$, so that $\nu=1$ is the value measured from five-minute data. They minimize the day's IVRMSE, with the Monte Carlo re-run on fixed random numbers so that the error surface is smooth. The models are calibrated on the first Wednesday of each month (40 days in the final test set), and a second protocol uses no option price at all ($\Delta\sigma=0$, $\nu=1$). The benchmark is the five-parameter Heston model~\citep{heston1993}, priced with the COS method~\citep{fang2008}.
 
-As an example, take a put on October 5, 2022 that pays off if the index falls by more than about 10\,\% within 16 days. The simulated distribution of $X_T$ has a long left tail, because a simulated drop raises the next day's $\sigma_t$, and about 5\,\% of the paths end below the strike. Averaging the payoff and converting the price with Black-76 gives an implied volatility of 34.1\,\%, close to the 33.4\,\% of the market. The Monte Carlo error is far smaller than the differences between models.
-
-The two calibrated parameters have distinct roles: $\Delta\sigma$ moves the whole smile up or down, and $\nu$ lifts both wings while leaving the middle almost unchanged. Calibrated on October 5, 2022, PDV-$q$ follows the steep short-dated skew of the market (Figure~\ref{fig:smile}), with an error about half that of Heston, which cannot bend enough at short maturities, while BS with one flat volatility misses by more than five volatility points.
-
-\begin{figure}[htbp]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=0.72\textwidth]{sfig3_smile_final_test.png}
-  \caption{\textbf{Implied-volatility smile on October 5, 2022 at 16 days to expiry.} Market (dots), PDV-$q$ with two parameters calibrated that day (blue), Heston with five (green), and BS with one flat volatility (orange). The horizontal axis is the log-moneyness $\ln(K/F)$; crash protection lies on the left.}
+  \includegraphics[width=0.66\textwidth]{sfig3_smile_final_test.png}
+  \caption{\textbf{Implied-volatility smile on October 5, 2022 at 16 days to expiry.} Market (dots), PDV-$q$ with two parameters calibrated that day (blue), Heston with five (green), and BS with one flat volatility (orange). Crash protection lies on the left.}
   \label{fig:smile}
 \end{figure}
 
-Table~\ref{tab:options} summarizes the whole final test set. Calibrated each month, PDV-$q$ with two parameters and Heston with five are tied (1.31 against 1.30 volatility points), and they stay close on the following day. Without any option data PDV-$q$ is already within about two points of the market, four times closer than BS; most of its remaining error is a constant level shift, the variance risk premium that $\Delta\sigma$ absorbs once it is calibrated. Removing the temperature ($\varphi_t=1$) makes every result worse, so $\varphi_t$ supplies the curvature of the smile, and the calibrated $\nu$ is typically between 2 and 3: options price about twice the temperature spread seen in the time series.
+The two parameters play distinct roles---$\Delta\sigma$ moves the whole smile up or down, while $\nu$ lifts both wings and leaves the middle almost unchanged---and the shape between them is inherited from past returns. Figure~\ref{fig:smile} shows a stressed day of the final test set. A put on October 5, 2022 that pays off if the index falls more than about 10\,\% within 16 days ends in the money on about 5\,\% of the simulated paths, whose distribution at expiry has a long left tail; its model implied volatility of 34.1\,\% is close to the market's 33.4\,\%. Across all strikes the model follows the steep short-dated skew with half the error of Heston, which cannot bend that much at short maturities.
 
-\begin{table}[htbp]
+\begin{table}[t]
   \centering
-  \caption{\textbf{Option pricing errors on the final test set.} Mean daily IVRMSE in volatility points; the number of parameters calibrated per day is in brackets. Calibrated: first Wednesday of each month (40 days); no option data: every Wednesday (169 days).}
+  \caption{\textbf{Option pricing errors on the final test set.} Mean daily IVRMSE in volatility points; parameters calibrated per day in brackets. Calibrated: first Wednesday of each month (40 days); no option data: every Wednesday (169 days).}
   \label{tab:options}
+  \small
   \begin{tabular}{@{}lccc@{}}
     \toprule
     Model & Calibrated, same day & Calibrated, next day & No option data \\
@@ -55,5 +41,5 @@ Table~\ref{tab:options} summarizes the whole final test set. Calibrated each mon
   \end{tabular}
 \end{table}
 
-The advantage of PDV-$q$ lies at short maturities. The market's skew flattens slowly as the maturity grows, and PDV-$q$, whose power-law kernels act on all time scales at once, follows that rate, whereas the single mean-reversion rate of Heston makes it flatten too fast. The jump variant of Eq.~\eqref{eq:model}, added after the main tests with five parameters per day like Heston, also prices the short-dated deep out-of-the-money puts and then beats Heston (1.02 against 1.30 points); its jumps are rare drops of a few percent, about once a year, that act as a crash premium.
+Over the whole final test set (Table~\ref{tab:options}), two parameters do the work of five: PDV-$q$ and Heston are statistically tied on the calibration day and remain close on the next. Even without any option data PDV-$q$ is four times more accurate than BS, its remaining error being mostly a constant level shift---the variance risk premium that $\Delta\sigma$ absorbs once calibrated. Removing the temperature worsens every result, and the calibrated $\nu$, typically between 2 and 3, shows that options price about twice the temperature dispersion seen in the time series. The physics of the advantage lies in the term structure: the market's skew flattens slowly with maturity, and the power-law kernels, acting on all timescales at once, reproduce that rate, whereas the single mean-reversion rate of Heston flattens the skew too fast. The jump variant, added after the main tests with five daily parameters like Heston, further corrects short-dated deep out-of-the-money puts and then outperforms Heston (1.02 versus 1.30 points); its jumps are rare drops of a few percent, about once a year, that act as a crash premium.
 

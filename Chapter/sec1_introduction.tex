@@ -1,5 +1,5 @@
 %==============================================================================
-% Section 1: Introduction - why Black-Scholes fails, and the PDV-q model term by term
+% Section 1: Introduction - why Black-Scholes fails, and the PDV-q model
 %==============================================================================
 \section{Introduction}
 \label{sec:intro}
@@ -12,41 +12,34 @@ In the course, the price of a stock follows geometric Brownian motion (GBM),
 \frac{\dd S_t}{S_t}=\mu\,\dd t+\sigma\,\dd W_t ,
 \label{eq:gbm}
 \end{equation}
-where $W_t$ is a Wiener process~\citep{notes}. Hedging an option on such a stock removes all risk and gives the Black--Scholes (BS) formula~\citep{black1973}, in which the only unknown is the volatility $\sigma$. The model rests on two assumptions: the volatility $\sigma$ is a constant, and the shocks $\dd W_t$ are Gaussian and independent from one instant to the next. Daily log returns are then independent Gaussian variables with the same variance every day, and every option on the same stock is priced with the same $\sigma$. The S\&P~500 index violates both assumptions in three ways that are well documented as stylized facts of financial returns~\citep{cont2001}.
+where $W_t$ is a Wiener process~\citep{notes}. Hedging an option on such a stock removes all risk and yields the Black--Scholes (BS) formula~\citep{black1973}, whose only unknown is the volatility $\sigma$. Two assumptions carry the whole construction---a constant $\sigma$ and Gaussian, independent shocks $\dd W_t$---so that daily log returns are identically distributed Gaussians and every option on the stock is priced with one and the same volatility.
 
-The first failure is that volatility is not constant: calm and turbulent periods come in streaks. The VIX, the market's expectation of the volatility of the index over the next 30 days, is far from constant. Over 2000--2025 it moved between about 10\,\% and more than 80\,\% per year, rising sharply after large losses and staying high for weeks. Calm and turbulent periods follow each other, and volatility rises more after a fall than after a rise of the same size (the leverage effect).
+The S\&P~500 contradicts both assumptions, and the contradictions are facets of one phenomenon: the market alternates between calm and stressed states~\citep{cont2001}. The VIX, the market's 30-day volatility expectation, ranged from about 10\,\% to more than 80\,\% per year over 2000--2025; it jumps after large losses, decays over weeks, and reacts more to falls than to rises of the same size (the leverage effect). Because the stressed states are rare but violent, the unconditional distribution of daily returns has power-law tails---fitted with the $q$-Gaussian of Eq.~\eqref{eq:qgauss}, raw returns over 2000--2018 give $q=1.55$, far from the Gaussian value $q=1$. Option prices anticipate exactly these states: on October 5, 2022, SPX options expiring in 16 days implied a volatility of 48\,\% for strikes 20\,\% below the forward price but only 26\,\% at the forward. This implied-volatility skew is the market price of crash risk, and a model with one volatility cannot produce it.
 
-The second is that returns have fat tails: large daily moves are far more frequent than a Gaussian allows. Fitted with the $q$-Gaussian distribution of Eq.~\eqref{eq:qgauss} below, raw daily returns of the S\&P~500 over 2000--2018 have $q=1.55$, where $q=1$ is the Gaussian.
-
-The third is that crash protection costs more than the model allows. If the BS model were right, all options on the index would imply the same volatility. In the market, options that pay off in a crash are priced with a much higher volatility than options that pay off in a rally. On October 5, 2022, for example, SPX options with 16 days to expiry implied a volatility of 48\,\% for strikes 20\,\% below the forward price but only 26\,\% at the forward. This implied-volatility smile, or skew, is the market price of crash risk.
-
-\subsection{The PDV-\texorpdfstring{$q$}{q} model: two terms added to GBM}
+\subsection{The PDV-\texorpdfstring{$q$}{q} model: two timescales of randomness}
 \label{sec:intro-model}
 
-This work replaces the constant $\sigma$ and the Gaussian shock of Eq.~\eqref{eq:gbm} by two new terms and adds an optional third:
+This work replaces the constant $\sigma$ and the Gaussian shock of Eq.~\eqref{eq:gbm} by two terms that act on different timescales, and adds an optional third:
 \begin{equation}
 \frac{\dd S_t}{S_{t^-}}=c\,\dd t+\sigma_t\,\varphi_t^{-1/2}\,\dd W_t+\big[(J-1)\,\dd N_t-\lambda k\,\dd t\big] .
 \label{eq:model}
 \end{equation}
-Here $c$ is the drift, $\sigma_t$ is a volatility computed from the past path of returns (the past-path memory), $\varphi_t$ is a fluctuating inverse temperature that sets the size of the shocks within each day, and the bracket is an optional jump term, in which $N_t$ counts the jumps, $J$ is the relative jump size, and $\lambda k\,\dd t$ compensates the mean jump so that the drift is unchanged. Each term addresses one of the failures above.
+Here $c$ is the drift, $\sigma_t$ a volatility computed from the past path of returns, $\varphi_t$ a fluctuating inverse temperature that sets the size of the shocks within each day, and the bracket an optional jump term in which $N_t$ counts jumps of relative size $J$ and $\lambda k\,\dd t$ compensates their mean.
 
-The first new term, the path-dependent volatility $\sigma_t$, addresses these streaks of calm and turbulence. Following Guyon and Lekeufack~\citep{guyon2023}, the volatility is not a constant but a function of the past path of returns,
-\begin{equation}
-\sigma_t=\sigma_0+\gamma_1R_1(t)+\gamma_2\sqrt{R_2(t)},\qquad
-R_k(t)=\sum_{\tau=0}^{L-1}K_k(\tau)\,r_{t-\tau}^{\,k},\qquad
-K_k(\tau)\propto(\tau+\delta_k)^{-\alpha_k},
+The slow component is the path-dependent volatility of Guyon and Lekeufack~\citep{guyon2023},
+\begin{gather}
+\sigma_t=\sigma_0+\gamma_1R_1(t)+\gamma_2\sqrt{R_2(t)},\nonumber\\
+R_k(t)=\sum_{\tau=0}^{L-1}K_k(\tau)\,r_{t-\tau}^{\,k},\qquad K_k(\tau)\propto(\tau+\delta_k)^{-\alpha_k},\qquad k=1,2,
 \label{eq:pdv}
-\end{equation}
-where $r_t$ is the daily log return, $k=1,2$, and the lookback is $L=1000$ trading days (about four years). $R_1$ is a weighted average of past returns, the recent trend, and $\sqrt{R_2}$ a weighted average of past squared returns, the recent activity; the weights decay as a power law and are normalized so that both are annualized. The lag $\tau$ and the offset $\delta_k$ are measured in trading days, and $\tau=0$ is today's close, so $\sigma_t$ uses no future return. A large move raises $R_2$, and therefore $\sigma_t$, for weeks afterwards, so turbulent days are followed by more turbulent days; a negative $\gamma_1$ raises the volatility after losses, which produces the leverage effect. The term needs seven parameters: $\sigma_0$, $\gamma_1$, $\gamma_2$, and the decay exponent $\alpha_k$ and short-lag offset $\delta_k$ of each kernel. Because $\sigma_t$ is a function of the same returns that the model generates, it adds no new source of randomness.
+\end{gather}
+a deterministic functional of past daily log returns $r_t$ over a lookback of $L=1000$ trading days. $R_1$ is a weighted average of past returns (the recent trend) and $\sqrt{R_2}$ of past squared returns (the recent activity); the power-law weights, normalized so that both are annualized and measured in trading days, remember a crash for months while still reacting within days. The lag $\tau=0$ is today's close, so no future return enters. A large move raises $R_2$, and hence $\sigma_t$, for weeks, which generates the calm and turbulent streaks, while $\gamma_1<0$ produces the leverage effect. The term has seven parameters ($\sigma_0$, $\gamma_1$, $\gamma_2$ and the decay exponent $\alpha_k$ and short-lag offset $\delta_k$ of each kernel) and no randomness of its own.
 
-The second term, the fluctuating inverse temperature $\varphi_t$, addresses the fat tails. Dividing returns by $\sigma_t$ removes the turbulent streaks but not all of the fat tails (Section~\ref{sec:tails}). The second term follows superstatistics~\citep{beck2001,beck2003}: a Brownian particle in a medium whose temperature changes slowly sees Gaussian noise at any instant, but its displacements over a long time are a superposition of Gaussians with different variances. In Eq.~\eqref{eq:model} the noise within one day is Gaussian with variance $\sigma_t^2/\varphi_t$, and the inverse temperature $\varphi_t$ changes from day to day. If $\varphi$ follows a Gamma distribution with $n$ degrees of freedom, the mixture is exactly a Tsallis $q$-Gaussian,
+The fast component is the inverse temperature, following Beck's superstatistics~\citep{beck2001,beck2003}: a Brownian particle in a medium whose temperature drifts sees Gaussian noise at any instant, yet its long-time displacements are a superposition of Gaussians of different widths. In Eq.~\eqref{eq:model} the noise within one day is Gaussian with variance $\sigma_t^2/\varphi_t$, and $\varphi_t$ changes from day to day. If $\varphi$ is Gamma-distributed with $n$ degrees of freedom, the mixture is the Tsallis $q$-Gaussian of nonextensive statistical mechanics,
 \begin{equation}
 p_q(z)\propto\big[1+(q-1)\,\beta z^2\big]^{-1/(q-1)},\qquad q=1+\frac{2}{n+1},
 \label{eq:qgauss}
 \end{equation}
-whose tails decay as a power law for $q>1$. In PDV-$q$, $\ln(1/\varphi_t)$ is the sum of two Ornstein--Uhlenbeck processes, a fast one that changes within the day and a slow one with a memory of about two days, because the temperature measured from five-minute data is closer to lognormal than to Gamma (Section~\ref{sec:tails}). The mean of $1/\varphi_t$ is one, so the temperature changes the shape of the distribution but not the expected variance $\sigma_t^2$. Borland~\citep{borland2002} obtained a $q$-Gaussian from a different mechanism, a feedback of the distribution on the volatility, and used it to price options.
+with power-law tails for $q>1$. In PDV-$q$, $\ln(1/\varphi_t)$ is the sum of two Ornstein--Uhlenbeck processes---one that decorrelates within the day and one with a memory of about two days---because the temperature measured from intraday data is closer to lognormal than to Gamma (Section~\ref{sec:tails}). Normalizing $\mathbb{E}[1/\varphi_t]=1$ lets the temperature reshape the distribution without changing the expected variance $\sigma_t^2$, so the two mechanisms separate cleanly: $\sigma_t$ sets the level, $\varphi_t$ the tails. Borland~\citep{borland2002} reached a $q$-Gaussian through a different mechanism, a feedback of the distribution on the volatility.
 
-The optional jump term is aimed at the price of crash protection. Under the pricing measure the first two terms already produce a smile: the leverage feedback of $\sigma_t$ makes crash protection expensive, and the spread of $\varphi_t$ lifts both wings. The term $(J-1)\,\dd N_t$ adds rare jumps of lognormal size $J$, compensated by $\lambda k\,\dd t$ so that the drift is unchanged. Daily returns do not need it (Section~\ref{sec:tails}), so it is off for the time series and switched on only in a crash-risk variant for option pricing, where it acts as a premium for sudden drops.
-
-The model is tested in four experiments, each with its method and results in Section~\ref{sec:exp}: whether $\sigma_t$ predicts the VIX better than GARCH (Section~\ref{sec:vix}), whether the remaining fat tails come from a measurable fluctuating temperature (Section~\ref{sec:tails}), whether the model priced by Monte Carlo matches SPX option prices as well as the Heston model (Section~\ref{sec:pricing}), and whether its deltas hedge options better than the BS delta (Section~\ref{sec:hedging}).
+Under the pricing measure, the leverage feedback of $\sigma_t$ already makes crash protection expensive and the spread of $\varphi_t$ lifts both wings of the smile. The jump term, compensated so that the drift is unchanged, is therefore switched off for the time series and used only in a crash-risk variant for option pricing. Section~\ref{sec:exp} tests the model in four experiments: whether $\sigma_t$ predicts the VIX better than GARCH, whether the residual tails come from a measurable temperature, whether the model priced by Monte Carlo matches SPX options as well as the Heston model, and whether its deltas hedge better than the BS delta.
 

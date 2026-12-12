@@ -4,7 +4,24 @@
 \section{Data and test design}
 \label{sec:data}
 
-All data come from Wharton Research Data Services (WRDS): daily closes of the S\&P~500 index (OptionMetrics, 1996--2025) for the returns and the path variables, the VIX (CBOE, 2000--2025) as the target of the volatility fit, five-minute SPY trades (TAQ, 2010--2020) for the realized variance and the temperature, and SPX option quotes with the zero curve and dividend yield (OptionMetrics, 2000--2025) for option pricing. The option sample keeps standard monthly contracts that are out of the money, with 7 to 180 days to expiry and strikes between 0.8 and 1.2 times the forward price, which leaves 2.84 million quotes; the forward price of each expiry comes from put--call parity and the implied volatility of every quote from the Black-76 formula.
+All data come from Wharton Research Data Services (WRDS) and are summarized in Table~\ref{tab:data}. Forward prices are obtained from put--call parity and every option quote is converted to an implied volatility with the Black-76 formula.
 
-Following Guyon and Lekeufack, all parameters are fitted on 2000--2018. Test set~1 runs from January 2019 to May 2022 and includes the Covid crash. Test set~2 runs from May 16, 2022 to August 29, 2025 (826 trading days); it was opened once at the end of the project with every parameter and setting frozen, and is called the final test set below. Analyses that need five-minute data use 2010--2017 for fitting. The pass criteria of each experiment were written before it was run, and changes made afterwards are reported as post hoc. Confidence intervals come from a block bootstrap with 252-day blocks, and forecasts are compared with the Diebold--Mariano (DM) test~\citep{diebold1995}.
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Data and out-of-sample protocol.} Option sample: standard monthly SPX contracts, out of the money, 7--180 days to expiry, $0.8\le K/F\le1.2$. Fit: 2000--2018 (4779 trading days; intraday quantities 2010--2017). Test set~1: January 2019--May 2022. Final test set: May 16, 2022--August 29, 2025 (826 trading days), opened once.}
+  \label{tab:data}
+  \small
+  \begin{tabular}{@{}L{2.8cm}L{2.45cm}L{1.9cm}L{2.6cm}L{4.45cm}@{}}
+    \toprule
+    Dataset & Source & Period & Resolution / size & Role \\
+    \midrule
+    S\&P~500 index & OptionMetrics & 1996--2025 & daily close & returns and path variables $R_1,R_2$ \\
+    VIX & CBOE & 2000--2025 & daily close & target of the volatility fit \\
+    SPY trades & TAQ & 2010--2020 & 5-min bars (78/day) & realized variance $\mathrm{RV}_t$, temperature $\hat\varphi_t$ \\
+    SPX option quotes & OptionMetrics & 2000--2025 & 2.84M quotes & option pricing and delta hedging \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The test design follows one rule: nothing evaluated on the final test set may influence the model. All parameters were fitted on 2000--2018, the period used by Guyon and Lekeufack. Test set~1, which contains the Covid crash, served as a held-out check during development. The final test set was opened only once, at the end of the project, with every parameter and setting frozen, and its pass criteria---like those of every experiment---were written down before the test was run; anything changed afterwards is reported as post hoc. Because the kernels remember several years, consecutive days are strongly dependent, so confidence intervals come from a block bootstrap with 252-day blocks and competing forecasts are compared with the Diebold--Mariano (DM) test~\citep{diebold1995}.
 
